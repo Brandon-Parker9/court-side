@@ -1,8 +1,8 @@
-# Rotation
+# VolleySim
 
 A volleyball lineup manager and match simulator that runs in your browser.
 
-**Open the app: [hilal-safi.github.io](https://hilal-safi.github.io/)**
+**Open the app: [court-side.parkercloud.ca](https://court-side.parkercloud.ca/)**
 
 Check off who's here, set a lineup for 4 to 10 players, see every rotation and sub before you play, then simulate the match. There's no account and nothing to install.
 
@@ -46,6 +46,4 @@ The whole app is `index.html`. Its script has three main parts:
 
 ## Publishing
 
-This is the same app as [hilal-safi/hilal-safi.github.io](https://github.com/hilal-safi/hilal-safi.github.io), which is where the live version is published. When `index.html` changes, update both repositories.
-
-To publish this copy as well, turn on GitHub Pages under **Settings → Pages** and choose the `main` branch.
+This repository's live app is [court-side.parkercloud.ca](https://court-side.parkercloud.ca/). The same app is kept in [hilal-safi/hilal-safi.github.io](https://github.com/hilal-safi/hilal-safi.github.io), so when `index.html` changes, update both repositories.
