@@ -1,4 +1,4 @@
-# Rotation
+# VolleySim
 
 A volleyball lineup manager and match simulator that runs in your browser.
 
