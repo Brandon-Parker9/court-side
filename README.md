@@ -2,7 +2,7 @@
 
 A volleyball lineup manager, live scorer and match simulator. The whole app is one HTML file that runs in the browser, with no account, no server and no build step.
 
-**Open the app: [court-side.parkercloud.ca](https://court-side.parkercloud.ca/)**
+**Open the app: [hilal-safi.github.io](https://hilal-safi.github.io/) or [court-side.parkercloud.ca](https://court-side.parkercloud.ca/).** Both are the same app.
 
 - Set a lineup for 4 to 10 players and see every rotation and sub before you play.
 - Score a real match from the bench, one tap a point.
@@ -11,7 +11,7 @@ A volleyball lineup manager, live scorer and match simulator. The whole app is o
 - Keep a games calendar and split the costs.
 - Share any of it as a link that carries all the data inside it.
 
-The app's own Help page (the **?** button) explains how to use it. The rest of this file is about how it works.
+The app's own Help page (the **?** button) explains how to use it, and how to play volleyball. The rest of this file is about how it works.
 
 ## Contents
 
@@ -25,6 +25,7 @@ The app's own Help page (the **?** button) explains how to use it. The rest of t
 - [The match clock](#the-match-clock)
 - [The 3D court](#the-3d-court)
 - [The 2D courts](#the-2d-courts)
+- [The Help animations](#the-help-animations)
 - [Live scoring](#live-scoring)
 - [The lineup finder](#the-lineup-finder)
 - [Links that carry their own data](#links-that-carry-their-own-data)
@@ -44,7 +45,7 @@ The fonts and [Three.js](https://threejs.org) (for the 3D court) load from the i
 
 ## How the code is organized
 
-`index.html` holds the styles, the page's skeleton and eight script blocks. Each block only uses the ones above it. All but the last run without a page, so they can be tried and tested in Node.
+`index.html` holds the styles, the page's skeleton and nine script blocks. Each block only uses the ones above it. All but the last run without a page, so they can be tried and tested in Node.
 
 | Script block | Makes | Job |
 | --- | --- | --- |
@@ -54,6 +55,7 @@ The fonts and [Three.js](https://threejs.org) (for the 3D court) load from the i
 | `vb-body` | `VBBody` | A player's skeleton and movements: poses, and the maths that turns a pose into joints |
 | `vb-figure` | `VBFigure` | The 3D shape of a player, as plain arrays of points and triangles |
 | `vb-play` | `VBPlay` | Turns a decided rally into movement: ball flights, runs, jumps and footsteps |
+| `vb-shows` | `VBShow` | The short animations on the Help page, as rallies written out by hand |
 | `vb-help` | `VBHelp` | The words on the Help page |
 | `vb-app` | the app | Pages, saving, drag and drop, sharing, and drawing both courts |
 
@@ -66,16 +68,7 @@ A few things hold everywhere:
 
 This is one point of a simulated match, from start to finish:
 
-```mermaid
-flowchart TD
-  A["VBEngine.simulateRally<br/>what happens"] -- "events, winner" --> B["VBPlay.plan<br/>where, when and how"]
-  B -- "one timeline, in seconds" --> C["match clock"]
-  C --> D["2D court"]
-  C --> E["3D court"]
-  C --> F["play-by-play"]
-  C -- "when the ball is down" --> G["VBEngine.applyPoint<br/>score, rotate, sub"]
-  G -- "next rally" --> A
-```
+![The engine decides what happens and hands its events to VBPlay, which works out a timeline. The match clock plays that on the play-by-play and both courts. Once the ball is down, applyPoint scores it and the next rally starts.](docs/point.svg)
 
 ## The app block
 
@@ -167,20 +160,12 @@ Short teams leave spots open: P6 with five players, P3 and P6 with four. An open
 
 `simulateRally(match, ctx)` plays one point and returns a list of events and the winner. Each touch is decided by random draws, against chances that depend on the skills of the players involved.
 
-```mermaid
-flowchart TD
-  serve["Serve<br/>an ace or a miss ends it"] --> pass["Pass<br/>a shank ends it"]
-  pass --> set["Set<br/>a whistle or four hits end it"]
-  set --> attack["Attack<br/>a kill or an error ends it"]
-  attack --> block["Block<br/>a stuff, a ball out or<br/>a net touch ends it"]
-  attack --> dig["Dig<br/>a shank ends it"]
-  block -- "kept alive" --> set
-  dig -- "sides swap" --> set
-  set -- "free ball, sides swap" --> pass
-  pass -- "straight back over" --> free["Easy swing for<br/>the other side,<br/>which ends it"]
-  dig -- "straight back over" --> free
-  set -- "scrambled over" --> free
-```
+![Serve, first touch, set, attack, block. Any of them can end the rally. A dug attack and a free ball go to the other side's first touch, and a blocked ball that stays up goes back to the hitters' first touch. A ball sent straight over gives the other side an easy swing.](docs/rally.svg)
+
+- **First touch** is a pass, a dig, or covering a teammate who was blocked. They share the same outcomes: perfect, good, poor, straight back over, or a shank that ends the rally.
+- **The set** can be whistled. A very bad one uses up the third touch, which then goes over as an easy ball or is called for four hits.
+- **The block** ends the rally on a stuff, a ball off the hands and out, or a net touch.
+- After six exchanges somebody always puts the ball away, so no rally goes on forever.
 
 A skill of 0 to 100 becomes `d = (skill - 50) / 50`, so an average player is 0, the best is 1 and the worst is -1. Each chance is a base number moved by `d`, then kept within limits:
 
@@ -212,7 +197,7 @@ An event says what happened and gives the drawing code what it needs, for exampl
   ball: [{ at: 'hand', team: 'us', idx: 3, h: 'attack' }] }
 ```
 
-The comment at the top of the block lists every field. `applyPoint` then adds the point, rotates the team that won the serve back, and says whether the set is over. `tallyRally` and `VBTools.tallyPlayers` build the box score from the same events.
+The comment at the top of the block lists every field. `applyPoint` then adds the point, rotates the team that won the serve back, and says whether the set is over. That takes a lead of two, or of one when `match.by` is 1, for leagues that stop at 25. `tallyRally` and `VBTools.tallyPlayers` build the box score from the same events.
 
 ## From a rally to movement
 
@@ -253,6 +238,20 @@ There are two, and both read the same plan as the 3D court:
 
 - **Boxes** (`View2D`): a grid of HTML tiles, one for each position, with the ball flying over them on a small canvas.
 - **From above** (`FlatCourt`): the whole court on one canvas with players where they really are. The clean view, the *2D court from above* setting and the Customize page use it.
+
+## The Help animations
+
+The animations use the same code as a match. `VBShow` lists each one as a short rally:
+
+```js
+tip: function(){
+  return attacked('tip', [1, 2], [down('kill', floor('them', 'short', [2.2, 2.7]), 'tip')]);
+},
+```
+
+That reads: a tip over blockers 1 and 2, landing 2.2 m to the right and 2.7 m from the net on their side. `VBShow.make(id)` has `VBPlay` plan it, then works out when to start and stop and which part of the ball's path to draw.
+
+`Shows` in the app plays the result. In 2D it draws the side view itself, from the joints `playerAt` gives, and uses `FlatCourt` for the ones seen from above. The 3D button hands the same plan to `View3D`. Only what's on the screen is drawn.
 
 ## Live scoring
 
@@ -354,8 +353,19 @@ It prints `We win 92.5% of sets`.
 | A hairstyle | `HAIR_STYLES` and `avatar` in the app, `VBFigure.build`, and its name at the end of `HAIR` in `VBTools` |
 | A team colour | The `[data-team]` styles, `KITS` in `View3D`, and `COLOURS` in `VBTools` |
 | The words on the Help page | `VBHelp` |
+| A Help animation | `CLIPS` and `SHOWS` in `VBShow`, and its words in `VBHelp` |
+| The GitHub link on the About page | `SOURCES` in the app |
 | A new page | Add a `<section>`, put its name in `ROUTES` and `PAGE_NAMES`, draw it from `setActiveTab`, and give it a tile in `renderMore` |
 
 ## Publishing
 
-This repository's live app is [court-side.parkercloud.ca](https://court-side.parkercloud.ca/). The same app is kept in [hilal-safi/hilal-safi.github.io](https://github.com/hilal-safi/hilal-safi.github.io), so when `index.html` changes, update both repositories. `sw.js` goes next to it, if you use it.
+The same files live in two repositories, so a change goes to both:
+
+| Site | Repository |
+| --- | --- |
+| [hilal-safi.github.io](https://hilal-safi.github.io/) | [hilal-safi/hilal-safi.github.io](https://github.com/hilal-safi/hilal-safi.github.io) |
+| [court-side.parkercloud.ca](https://court-side.parkercloud.ca/) | [Brandon-Parker9/court-side](https://github.com/Brandon-Parker9/court-side) |
+
+The app only needs `index.html`. `sw.js` goes next to it for working offline, and `docs` has the pictures in this file.
+
+The About page links to whichever repository the site came from. A copy on another GitHub Pages address links to its own, because the address says which one it is. Anywhere else there's no link, until you add the site to `SOURCES`.

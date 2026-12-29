@@ -35,6 +35,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root{
+    --bar-gap:clamp(4px, env(safe-area-inset-bottom,0px), 12px);     /* under the phone's bottom bar; 12 px where there's a home line */
     --bg:#12161c;
     --panel:#1a2029;
     --panel-2:#212a37;
@@ -142,7 +143,7 @@
 
   /* ---------- bottom nav (floating) ---------- */
   nav.tabs{
-    position:fixed;left:14px;right:14px;bottom:calc(6px + env(safe-area-inset-bottom,0px)/2);
+    position:fixed;left:14px;right:14px;bottom:var(--bar-gap);
     max-width:560px;margin:0 auto;z-index:30;
     display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);
     border-radius:16px;padding:5px;
@@ -162,7 +163,7 @@
   }
   nav.tabs button.active{background:rgba(var(--team-rgb),0.15);color:var(--team-text);}
 
-  main{padding:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px)/2);}
+  main{padding:16px;padding-bottom:calc(66px + var(--bar-gap));}
   section.tab-panel{display:none;}
   section.tab-panel:focus{outline:none;}   /* only focused by script, when a page opens */
   section.tab-panel.active{display:block;animation:fadein 0.18s ease;}
@@ -509,7 +510,7 @@
 
   /* ---------- toast ---------- */
   #toast{
-    position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px)/2);transform:translateX(-50%) translateY(20px);
+    position:fixed;left:50%;bottom:calc(58px + var(--bar-gap));transform:translateX(-50%) translateY(20px);
     background:var(--panel-3);border:1px solid var(--line);color:var(--ink);
     padding:10px 18px;border-radius:999px;font-size:0.82rem;font-weight:600;
     opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:50;
@@ -957,7 +958,7 @@
     .match-rail .stats-table th, .match-rail .stats-table td{padding:5px 14px;}
     .opp-card .segmented button{padding:9px 4px;white-space:nowrap;}
     .opp-card .skill-row{margin-top:10px !important;}
-    .opp-card .sub, .opp-card.locked .segmented, .opp-card.locked .setup-label, .opp-card.locked .skill-row{display:none;}
+    .opp-card .sub, .opp-card.locked .segmented, .opp-card.locked .switch, .opp-card.locked .setup-label, .opp-card.locked .skill-row{display:none;}
     .opp-summary{margin-top:2px;font-size:0.82rem;color:var(--muted);}
     .event-log, .stats-panel{scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
 
@@ -1021,6 +1022,9 @@
     display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;padding:0;border:none;background:none;
     color:var(--ink);font:600 0.88rem 'Inter',system-ui,sans-serif;text-align:left;cursor:pointer;
   }
+  .opp-card .switch{margin:2px 0 6px;}
+  .live-setup .switch{margin:10px 0 0;}
+  .switch:disabled{opacity:0.45;cursor:not-allowed;}
   .switch-dot{position:relative;flex:none;width:44px;height:26px;border-radius:999px;border:1px solid var(--muted);background:var(--panel-3);transition:background-color .15s ease;}
   .switch-dot::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s ease;}
   .switch[aria-checked="true"] .switch-dot{background:var(--team);border-color:var(--team);}
@@ -1581,8 +1585,8 @@
   @media screen and (max-width:899.98px){
     .clean.sim-on[data-page="match"] header.appbar{display:none;}
     .clean.sim-on[data-page="match"] main{padding-top:10px;}
-    .clean[data-page="match"] .sim-court.above, .clean[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 322px - env(safe-area-inset-bottom,0px)/4));}
-    .clean.sim-on[data-page="match"] .sim-court.above, .clean.sim-on[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 302px - env(safe-area-inset-bottom,0px)/4));}
+    .clean[data-page="match"] .sim-court.above, .clean[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 316px - var(--bar-gap)));}
+    .clean.sim-on[data-page="match"] .sim-court.above, .clean.sim-on[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 296px - var(--bar-gap)));}
     .clean[data-page="match"] .score-side{padding:6px 10px;}
   }
   @media screen and (min-width:900px){
@@ -1647,38 +1651,42 @@
   .fact p b{color:var(--ink);}
   .fact a{color:var(--team-text);}
 
-  /* the four ways to sub, each with its picture */
-  .fact-pics{display:grid;gap:10px;margin-bottom:16px;}
-  .fact.with-art{border:1px solid var(--line);border-radius:12px;background:var(--panel-2);}
-  .fact.with-art > summary, div.fact.with-art{grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;padding:12px 30px 12px 12px;}
-  .fact.with-art .fact-art{grid-row:1 / span 2;}
-  .fact.with-art strong{padding-top:6px;}
-  .fact.with-art > summary::after{right:14px;top:22px;}
-  .fact.with-art p{margin:0;padding:0 14px 14px;}
-  .art-key{display:flex;gap:8px;align-items:center;margin:-6px 2px 18px;font-size:0.82rem;color:var(--muted);}
-  .art-key i{width:13px;height:13px;border-radius:50%;background:var(--team);}
-  .art-key i + span{margin-right:12px;}
-  .art-key i.off{background:none;border:1.5px dashed var(--muted);}
-
-  .help-svg{display:block;width:100%;height:auto;font-style:normal;}
-  .art-floor{fill:var(--panel-3);stroke:var(--line);}
-  .art-line{stroke:var(--muted);stroke-width:1;opacity:0.5;}
-  .art-net{stroke:var(--ink);stroke-width:3;stroke-dasharray:4 3;}
-  .help-svg circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;}
-  .help-svg circle.on{fill:var(--team);stroke:var(--team);}
-  .help-svg circle.off{stroke-dasharray:3 2.4;}
-  .help-svg text{font:800 10px 'Inter',system-ui,sans-serif;fill:var(--ink);text-anchor:middle;}
-  .help-svg text.big{font-size:18px;}
-  .help-svg text.name{font-size:11.5px;font-weight:600;fill:var(--muted);}
-  .help-svg text.on{fill:var(--team-ink);}
-  .art-in, .art-out{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-  .art-in{stroke:var(--team-text);}
-  .art-out{stroke:var(--muted);}
+  /* an animation: the picture with its controls on it, the clips to pick from, and a line of words */
+  .show{margin:0 0 22px;}
+  .show-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;}
+  .show h3{margin:0;font:700 1rem/1.35 'Inter',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);}
+  .show-stage{position:relative;aspect-ratio:2.3;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel-2);}
+  .show-stage.back{aspect-ratio:1.75;}
+  .show-stage.above{aspect-ratio:1.6;}
+  .show-stage.half{aspect-ratio:1.3;}
+  .show-stage canvas{display:block;width:100%;height:100%;}
+  .show-3d, .show-3d .court3d-box, .show-3d .court3d-stage, .show-3d .court3d-canvas{height:100%;}
+  .show-3d .court3d-box{border:none;border-radius:0;}
+  .show-3d .court3d-foot, .show-3d .court3d-over, .show-3d .court3d-bottom{display:none !important;}
+  .show-now{margin:10px 0 0;min-height:1.35em;font:700 0.95rem/1.35 'Inter',system-ui,sans-serif;color:var(--ink);}
+  .show-stage .show-now{position:absolute;left:12px;top:10px;margin:0;pointer-events:none;}
+  .show-tools{display:flex;gap:8px;align-items:center;margin-left:auto;}
+  .show-tools .segmented{margin:0;}
+  .show-tools .segmented button{min-width:44px;min-height:34px;padding:4px 8px;}
+  .show-now + .show-clips{margin-top:8px;}
+  .show-play{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel-2);color:var(--ink);cursor:pointer;}
+  .show-play svg{width:20px;height:20px;fill:currentColor;}
+  .show-clips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;}
+  .show-clips button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);font:600 0.88rem/1.3 'Inter',system-ui,sans-serif;cursor:pointer;}
+  .show-clips button[aria-pressed="true"]{background:var(--team);border-color:var(--team);color:var(--team-ink);font-weight:700;}
+  .show-play:focus-visible, .show-clips button:focus-visible{outline:2px solid var(--team-text);outline-offset:2px;}
+  .show-say{margin:10px 0 0;font-size:0.95rem;line-height:1.55;color:var(--ink);}
+  details.show{margin:0;border-top:1px solid var(--line);}
+  details.show > summary{position:relative;padding:12px 28px 12px 0;cursor:pointer;list-style:none;}
+  details.show > summary::-webkit-details-marker{display:none;}
+  details.show > summary::after{content:'';position:absolute;right:6px;top:18px;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s ease;}
+  details.show[open] > summary::after{transform:translateY(3px) rotate(225deg);}
+  details.show > summary:focus-visible{outline:2px solid var(--team-text);outline-offset:2px;border-radius:6px;}
+  details.show h3{display:inline;margin:0;font-size:0.95rem;}
+  details.show[open]{padding-bottom:18px;}
 
   .help-art{margin:0 0 18px;display:grid;gap:12px;}
   .help-art figcaption{font-size:0.88rem;line-height:1.55;color:var(--muted);}
-  .help-art figcaption b{color:var(--ink);}
-  .wide-art{max-width:300px;margin:0 auto;}
   .help-flow{display:flex;flex-wrap:wrap;gap:8px 0;margin:0;padding:0;list-style:none;}
   .help-flow li{display:flex;align-items:center;padding:7px 13px;border-radius:999px;background:rgba(var(--team-rgb),0.15);color:var(--team-text);font-size:0.88rem;font-weight:700;}
   .help-flow li + li{margin-left:28px;position:relative;}
@@ -1737,11 +1745,17 @@
     .fact p{max-width:60ch;margin:-6px 34px 18px 186px;}
     .fact strong, .fact span{font-size:0.98rem;}
     .fact p{font-size:0.95rem;line-height:1.65;}
-    .fact-pics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px;align-items:start;}
-    .fact.with-art > summary, div.fact.with-art{grid-template-columns:116px minmax(0,1fr);padding:14px 32px 14px 14px;}
-    .fact.with-art p{margin:0;padding:0 18px 16px;}
-    .help-art{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:26px;}
-    .help-art:has(.help-flow){grid-template-columns:1fr;gap:10px;}
+    .help-art{gap:10px;margin-bottom:26px;}
+    .show{margin-bottom:30px;}
+    .show h3{font-size:1.05rem;}
+    .show-stage, .show-stage.back, .show-stage.above, .show-stage.half{aspect-ratio:auto;height:clamp(280px, 44vh, 380px);}
+    .show-stage.side{height:clamp(250px, 36vh, 300px);}
+    .show-stage .show-now{left:16px;top:16px;font-size:1rem;}
+    .show-clips button{min-height:36px;padding:7px 14px;}
+    details.show{margin:0;}
+    details.show > summary{padding:15px 34px 15px 0;}
+    details.show > summary::after{top:21px;}
+    details.show h3{font-size:0.98rem;}
     .help-steps li{padding-bottom:22px;}
     .help-next{margin-top:10px;float:right;}
     .help-page::after{content:'';display:block;clear:both;}
@@ -1749,10 +1763,10 @@
     .help-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;margin:0;}
     .help-keys dt{margin-bottom:6px;font-weight:700;}
     .help-keys dd{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;margin:0;padding:8px 0;border-top:1px solid var(--line);font-size:0.94rem;line-height:1.5;}
-    @media (max-width:1019.98px){ .fact-pics{grid-template-columns:1fr;} .help-page{padding:26px 28px 20px;} .fact > summary, div.fact{grid-template-columns:140px minmax(0,1fr);} .fact p{margin-left:158px;} }
-    @media (hover:hover) and (pointer:fine){ .help-link:hover:not([aria-current]){background:rgba(128,140,160,0.10);} .fact > summary:hover strong{color:var(--team-text);} .help-from:hover{color:var(--team-text);} }
+    @media (max-width:1019.98px){ .help-page{padding:26px 28px 20px;} .fact > summary, div.fact{grid-template-columns:140px minmax(0,1fr);} .fact p{margin-left:158px;} }
+    @media (hover:hover) and (pointer:fine){ .help-link:hover:not([aria-current]){background:rgba(128,140,160,0.10);} .fact > summary:hover strong, details.show > summary:hover h3{color:var(--team-text);} .show-clips button:hover:not([aria-pressed="true"]){background:var(--panel-3);} .help-from:hover{color:var(--team-text);} }
   }
-  @media (prefers-reduced-motion: reduce){ .fact > summary::after, .topic > summary::after{transition:none;} }
+  @media (prefers-reduced-motion: reduce){ details.show > summary::after, .fact > summary::after, .topic > summary::after{transition:none;} }
   .empty-state p{margin:0 0 14px;}
   @media screen and (min-width:900px){ #panel-roster > #skillsCard{align-self:start;} }       /* no taller than its players */
 
@@ -2812,7 +2826,7 @@ var VBEngine = (function(){
     }
     match.rallyCount = (match.rallyCount||0) + 1;
     var a = match.us.score, b = match.them.score, target = match.target || 25;
-    if((a>=target || b>=target) && Math.abs(a-b)>=2){
+    if((a>=target || b>=target) && Math.abs(a-b)>=(match.by || 2)){
       info.finished = true;
       info.winnerKey = a>b ? 'us' : 'them';
     } else if(match.rallyCount > 500){
@@ -2825,7 +2839,8 @@ var VBEngine = (function(){
 
   /* ---------------- match formats ---------------- */
   // 1 = a single set, 3 = best of three, 5 = best of five. Sets go to 25, and a
-  // deciding set to 15, always winning by two.
+  // deciding set to 15. `match.by` is the lead it takes: 2, or 1 where a league stops
+  // at 25 to save time.
   var FORMATS = [1, 3, 5];
   function setsToWin(format){ return (format + 1)/2; }
   function setTarget(format, setNo){ return format > 1 && setNo===format ? 15 : 25; }
@@ -3033,12 +3048,13 @@ var VBTools = (function(E){
   // starts in, the one after its first side-out, and so on. Split into points
   // it serves and points it receives.
   var weightsFor = {};
-  function rotationWeights(target){
-    if(weightsFor[target]) return weightsFor[target];
+  function rotationWeights(target, by){
+    var key = target + '|' + (by || 2);
+    if(weightsFor[key]) return weightsFor[key];
     var rng = steady(target), W = { serve: [], receive: [], all: [], length: 0 }, SETS = 800, r;
     for(var s=0;s<SETS;s++){
       var us = 0, them = 0, serving = s%2===0, rot = 0;
-      while(!((us >= target || them >= target) && Math.abs(us - them) >= 2)){
+      while(!((us >= target || them >= target) && Math.abs(us - them) >= (by || 2))){
         W[serving ? 'serve' : 'receive'][rot] = (W[serving ? 'serve' : 'receive'][rot] || 0) + 1;
         var ours = rng() < (serving ? 0.42 : 0.58);
         if(ours){ us++; if(!serving){ serving = true; rot++; } }
@@ -3051,11 +3067,11 @@ var VBTools = (function(E){
       W.all[r] = W.serve[r] + W.receive[r];
       W.length += W.all[r];
     }
-    return (weightsFor[target] = W);
+    return (weightsFor[key] = W);
   }
   // Points each player can expect to play in a set that starts from rotation `from`.
-  function expectedTime(states, from, target){
-    var W = rotationWeights(target), out = {};
+  function expectedTime(states, from, target, by){
+    var W = rotationWeights(target, by), out = {};
     function seen(id){ if(id != null && out[id] == null) out[id] = 0; }
     states[0].positions.forEach(seen);
     E.ZONES.forEach(function(z){ states[0].queues[z].forEach(seen); });
@@ -3066,10 +3082,10 @@ var VBTools = (function(E){
   }
   // The rotation to start the next set from so that time on court evens out.
   // `played` is how many points each player has had so far.
-  function fairStart(states, played, target){
+  function fairStart(states, played, target, by){
     var best = 0, bestGap = Infinity;
     states.forEach(function(st, k){
-      var t = expectedTime(states, k, target), v = Object.keys(t).map(function(id){ return t[id] + (played[id] || 0); });
+      var t = expectedTime(states, k, target, by), v = Object.keys(t).map(function(id){ return t[id] + (played[id] || 0); });
       var mean = v.reduce(function(a, b){ return a + b; }, 0)/v.length;
       var gap = Math.max.apply(null, v) - Math.min.apply(null, v) + 0.01*Math.sqrt(v.reduce(function(a, b){ return a + (b - mean)*(b - mean); }, 0));
       if(gap < bestGap - 1e-9){ best = k; bestGap = gap; }
@@ -3088,11 +3104,11 @@ var VBTools = (function(E){
   //          than it is.
   // `o`: ids (starters, then the right, left and single-line benches, in order),
   // starters, right, left, serve (how many of each), mode, skill(id, name), rng,
-  // target, and who to play: oppCount and oppSkill (0-100) for the computer, or
+  // target, by (the lead it takes to win a set), and who to play: oppCount and oppSkill (0-100) for the computer, or
   // opp { pos, queues, skills: { id: {serve, attack, receive} } } for a real team.
   // Call step(ms) until done is true.
   function lineupFinder(o){
-    var rng = o.rng || Math.random, n = o.ids.length, spots = E.spotsFor(n), target = o.target || 25, W = rotationWeights(target);
+    var rng = o.rng || Math.random, n = o.ids.length, spots = E.spotsFor(n), target = o.target || 25, W = rotationWeights(target, o.by);
     var opp = o.opp ? { starters: o.opp.pos, queues: o.opp.queues } : E.buildOpponentLineup(o.oppCount, o.mode), labels = opp.starters.concat(opp.queues.right, opp.queues.left, opp.queues.serve).filter(Boolean);
     function theirSkills(){ return o.opp ? o.opp.skills : E.buildOpponentSkills(rng, o.oppSkill, labels); }     // the computer's vary a little every time
     var themSkills = null, ctx = { rng: rng, name: function(){ return ''; }, teamName: function(){ return ''; },
@@ -3185,7 +3201,7 @@ var VBTools = (function(E){
     function playSet(c){
       var L = lineupOf(c.order);
       themSkills = theirSkills();
-      var m = { us: { pos: L.pos, queues: L.queues, score: 0 }, them: { pos: opp.starters.slice(), queues: E.copyQueues(opp.queues), score: 0 }, serving: c.sets%2 ? 'us' : 'them', rallyCount: 0, target: target };
+      var m = { us: { pos: L.pos, queues: L.queues, score: 0 }, them: { pos: opp.starters.slice(), queues: E.copyQueues(opp.queues), score: 0 }, serving: c.sets%2 ? 'us' : 'them', rallyCount: 0, target: target, by: o.by };
       for(;;){
         var info = E.applyPoint(m, E.simulateRally(m, ctx).winner);
         if(info.finished){ c.sets++; if(info.winnerKey==='us') c.wins++; c.margin += m.us.score - m.them.score; return; }
@@ -3251,7 +3267,7 @@ var VBTools = (function(E){
   //   { k:'r', d:1|-1 }    the rotation put right by hand
   //   { k:'v' }            the serve put right by hand
   //   { k:'e' }            the set called off early (a time limit, say): whoever is ahead takes it
-  // A set is { start: {pos, queues}, first: 'us'|'them', to: 25, log: [...] }.
+  // A set is { start: {pos, queues}, first: 'us'|'them', to: 25, log: [...] }, with by: 1 if it ends at 25 without a lead of two.
   var NOBODY = { pos: ['1','2','3','4','5','6'], queues: E.copyQueues(null) };
   function rotateBack(pos, queues){                         // one full turn less one step
     function key(p, q){ return JSON.stringify([p, q.right, q.left, q.serve]); }
@@ -3271,7 +3287,7 @@ var VBTools = (function(E){
   }
   function playLive(set){
     var m = { us: { pos: set.start.pos.slice(), queues: E.copyQueues(set.start.queues), score: 0 },
-              them: { pos: NOBODY.pos.slice(), queues: E.copyQueues(null), score: 0 }, serving: set.first, rallyCount: 0, target: set.to };
+              them: { pos: NOBODY.pos.slice(), queues: E.copyQueues(null), score: 0 }, serving: set.first, rallyCount: 0, target: set.to, by: set.by };
     var out = { timeouts: { us: 0, them: 0 }, time: {}, scored: {}, aces: {}, run: [], call: null, over: null };
     m.us.pos.concat(m.us.queues.right, m.us.queues.left, m.us.queues.serve).forEach(function(id){ if(id != null) out.time[id] = 0; });
     set.log.forEach(function(e){
@@ -3596,14 +3612,23 @@ var VBTools = (function(E){
     if(results) o.results = results;
 
     var FORMATS = [1, 3, 5], TO = [15, 21, 25];
+    function goal(o, v){                                    // 3 to 5 are the same lengths without the win by 2
+      var k = c.pick('to', v && TO.indexOf(v.to) + (v.by===1 ? 3 : 0), 8);
+      o.to = TO[k % 3];
+      if(k > 2 && k < 6) o.by = 1;
+    }
     var live = c.part('live', t && t.live, function(v){
-      var m = { at: when(v && v.at), opp: opponent(v && v.opp), format: FORMATS[c.pick('format', v && FORMATS.indexOf(v.format), 8)], to: TO[c.pick('to', v && TO.indexOf(v.to), 8)], names: {}, ended: c.bit('ended', v && v.ended) };
+      var m = { at: when(v && v.at), opp: opponent(v && v.opp), format: FORMATS[c.pick('format', v && FORMATS.indexOf(v.format), 8)] };
+      goal(m, v);
+      m.names = {};
+      m.ended = c.bit('ended', v && v.ended);
       m.id = resultId(m.at, {});
       function person(key, id){ var w = who(key, id); if(w) m.names[w] = names[w]; return w; }
       m.sets = c.list('played', v && v.sets, 5, function(s){
         var src = s && s.start, start = { pos: [0,1,2,3,4,5].map(function(i){ return person('start', src && src.pos[i]); }), queues: {} };
         ZONES.forEach(function(z){ start.queues[z] = c.list('wait', src && src.queues[z], 10, function(id){ return person('start', id); }).filter(Boolean); });
-        var last = '', set = { start: start, first: c.bit('first', s && s.first==='us') ? 'us' : 'them', to: TO[c.pick('to', s && TO.indexOf(s.to), 8)] };
+        var last = '', set = { start: start, first: c.bit('first', s && s.first==='us') ? 'us' : 'them' };
+        goal(set, s);
         set.log = c.list('taps', s && s.log, 600, function(e){
           var k = LOG[c.pick('tap', e && LOG.indexOf(e.k), 16)], q = { k: k };
           if(k==='p' || k==='t') q.w = c.bit(k + last, e && e.w==='us') ? 'us' : 'them';
@@ -5234,6 +5259,7 @@ var VBPlay = (function(G, B){
             case 'mid': pt = gap(team, 5.8, 3.2); break;
             default: pt = gap(team, 8.4, 6.0);
           }
+          if(tg.spot) pt = tg.spot;                           // written by hand (see VBShow)
           p = W(pt[0], pt[1]);
           var op = hit(); if(op.speed) op.over = blockTop(c, p.x, p.z); else op.apex = Math.max(op.apex, blockTop(c, p.x, p.z) + 0.2);
           f = plotFlight(c.pos, p, t, op); chase = near(team, p, hard || c.kind==='serve' ? 1 : 2, 3.4);
@@ -5250,6 +5276,7 @@ var VBPlay = (function(G, B){
         case 'out': {
           var sd = tg.dir==='right' ? 1 : -1, by = tg.by ? G.sideSign(tg.by) : -s;
           p = tg.dir==='long' ? W(rr(-3.2,3.2), rr(9.45,11.4)) : tg.dir==='wall' ? W(rr(-2.5,2.5), rr(13.4,15.0)) : { x: sd*by*rr(5.1,6.3), y: R, z: s*rr(3.0,8.2) };
+          if(tg.spot) p = W(tg.spot[0], tg.spot[1]);
           f = plotFlight(c.pos, p, t, tg.dir==='wall' ? { apex: rr(5.5,7), spin: 6 } : hit()); chase = near(team, p, 1, 5.5);
           break;
         }
@@ -5710,6 +5737,200 @@ var VBPlay = (function(G, B){
 })(VBGeom, VBBody);
 
 </script>
+<script id="vb-shows">
+/* =====================================================================
+   VBShow — the short animations on the Help page. Each one is a rally written
+   out by hand and handed to VBPlay, so the players move the way they do in a
+   match, and the same plan can be drawn in 2D or played on the 3D court.
+   The words that go with them are in VBHelp. No DOM and no THREE.
+
+     make(id)   { plan, from, to, rate, path, steps, still, warn }
+                plays from `from` to `to` (match seconds) and starts over
+     path       the ball's way through the air that the clip is about: [{ x, y, z, t }]
+     steps      what's going on when: [{ t, label }]
+     still      the moment to show when nothing should move
+     warn       two players to point out, and when: { ids, t0, t1 }
+   ===================================================================== */
+var VBShow = (function(E, T, G, P){
+  "use strict";
+
+  function hand(team, idx, h){ return { at: 'hand', team: team, idx: idx, h: h }; }
+  function play(team, idx, act, h, more){ return Object.assign({ actor: { team: team, idx: idx }, act: act, ball: [hand(team, idx, h)] }, more); }
+  function serve(team, type){ return play(team, 0, 'serve', 'serve', { serveType: type }); }
+  function pass(team, idx, quality, ctx, act){ return play(team, idx, act || 'pass', 'pass', { quality: quality, ctx: ctx || 'receive' }); }
+  function set(team, idx, quality){ return play(team, idx, 'set', 'set', { quality: quality || 'perfect' }); }
+  function hit(team, idx, type, blockers, power){
+    return play(team, idx, type==='hard' ? 'attack' : type, type==='dump' ? 'set' : 'attack', { attackType: type, setQuality: 'perfect', blockers: blockers || [], power: power == null ? 0.7 : power });
+  }
+  function block(result, to){ return { actor: { team: 'them', idx: 1 }, act: 'block', result: result, ball: [hand('them', 1, 'block')].concat(to || []) }; }
+  function down(result, ball, type){ return { result: result, attackType: type, ball: [ball] }; }
+  function floor(team, area, spot){ return { at: 'floor', team: team, area: area, by: E.other(team), spot: spot }; }
+
+  // The start most of them share: their serve, our pass, and the ball on its way to the setter.
+  function ours(quality){ return [serve('them', 'float'), pass('us', 5, quality || 'perfect'), set('us', 2)]; }
+  function kill(area, spot){ return down('kill', floor('them', area || 'cross', spot), 'hard'); }
+  // Our serve, and the way they build an attack with it.
+  function theirs(){ return [serve('us', 'float'), pass('them', 5, 'perfect'), set('them', 2)]; }
+  function back(){ return [set('us', 2), hit('us', 3, 'hard', [1]), kill()]; }
+
+  // serving, winner, events, then when it starts and stops and which flights to draw.
+  // Moments are touches, counted from 0, or 'end' for the ball coming down.
+  function clip(serving, winner, events, from, lead, to, tail, path, more){
+    return Object.assign({ serving: serving, winner: winner, events: events, from: from, lead: lead, to: to, tail: tail, path: path, seed: 1, rate: 0.7 }, more);
+  }
+  function served(type, more){ return clip('us', 'them', [serve('us', type), pass('them', 5, 'good')].concat([set('them', 2), hit('them', 3, 'hard'), down('kill', floor('us', 'mid'), 'hard')]), 0, type==='jump' ? 1.7 : type==='jumpFloat' ? 1.5 : 0.9, 1, 0.9, [0, 1], more); }
+  function attacked(type, blockers, end, more){ return clip('them', 'us', ours().concat([hit('us', 3, type, blockers)], end), 2, 0.35, 'end', 1.1, [2, 'end'], Object.assign({ rate: 0.6 }, more)); }
+
+  var CLIPS = {
+    // a whole rally, one touch at a time
+    rally: function(){ return clip('them', 'us', ours().concat([hit('us', 3, 'hard'), kill('cross')]), 0, 0.9, 'end', 1.2, [0, 'end'], { rate: 0.75, steps: ['Serve', 'Pass', 'Set', 'Attack', 'Point'] }); },
+
+    // the four serves, all to the same passer
+    underhand: function(){ return served('underhand'); },
+    float: function(){ return served('float'); },
+    jumpFloat: function(){ return served('jumpFloat'); },
+    jump: function(){ return served('jump'); },
+
+    // where a serve ends up
+    ace: function(){ return clip('us', 'us', [serve('us', 'float'), down('ace', floor('them', 'corner', [-3.6, 8.1]))], 0, 0.6, 'end', 1.1, [0, 'end']); },
+    cord: function(){ return clip('us', 'us', [serve('us', 'float'), down('ace', floor('them', 'cord'))], 0, 0.6, 'end', 1.1, [0, 'end']); },
+    serveNet: function(){ return clip('us', 'them', [serve('us', 'float'), down('serveError', { at: 'net', team: 'us' })], 0, 0.6, 'end', 1.1, [0, 'end']); },
+    serveLong: function(){ return clip('us', 'them', [serve('us', 'float'), down('serveError', { at: 'out', team: 'them', dir: 'long', spot: [0.6, 10.6] })], 0, 0.6, 'end', 1.1, [0, 'end']); },
+
+    // the first touch
+    receive: function(){ return clip('them', 'us', ours().concat(back().slice(1)), 0, 0.3, 2, 0.6, [0, 2]); },
+    dig: function(){ return clip('us', 'us', theirs().concat([hit('them', 3, 'hard'), pass('us', 4, 'good', 'dig')], back()), 2, 0.2, 5, 0.6, [3, 5], { rate: 0.6 }); },
+    dive: function(){ return clip('us', 'us', theirs().concat([hit('them', 3, 'tip'), pass('us', 5, 'perfect', 'dig', 'dive')], back()), 2, 0.2, 5, 0.6, [3, 5], { rate: 0.6 }); },
+    free: function(){ return clip('us', 'us', [serve('us', 'float'), pass('them', 5, 'poor'), set('them', 2, 'poor'), pass('them', 5, 'good', 'send'), pass('us', 5, 'good', 'freeball')].concat(back()), 3, 0.4, 5, 0.6, [3, 5]); },
+
+    // where a pass ends up
+    passGood: function(){ return clip('them', 'us', ours().concat(back().slice(1)), 1, 0.5, 2, 0.7, [1, 2]); },
+    passOff: function(){ return clip('them', 'us', ours('poor').concat(back().slice(1)), 1, 0.5, 2, 0.7, [1, 2]); },
+    passOver: function(){ return clip('them', 'them', [serve('them', 'float'), pass('us', 5, 'overpass'), hit('them', 3, 'hard', [], 0.6), down('kill', floor('us', 'mid'), 'hard')].map(function(e, i){ if(i===2) e.ctx = 'freeball'; return e; }), 1, 0.5, 'end', 1.0, [1, 'end'], { rate: 0.65 }); },
+    passShank: function(){ return clip('them', 'them', [serve('them', 'float'), Object.assign(pass('us', 5, 'shank'), { ball: [hand('us', 5, 'pass'), { at: 'shank', team: 'us', idx: 5 }] })], 1, 0.5, 'end', 1.0, [1, 'end'], { seed: 4 }); },
+
+    // the second touch, seen from behind
+    setLeft: function(){ return clip('them', 'us', ours().concat([hit('us', 3, 'hard'), kill()]), 1, 0.1, 3, 0.7, [2, 3]); },
+    setRight: function(){ return clip('them', 'us', ours().concat([hit('us', 1, 'hard'), kill()]), 1, 0.1, 3, 0.7, [2, 3]); },
+    setBack: function(){ return clip('them', 'us', ours().concat([hit('us', 5, 'hard'), kill('deep')]), 1, 0.1, 3, 0.7, [2, 3]); },
+    dump: function(){ return clip('them', 'us', [serve('them', 'float'), pass('us', 5, 'perfect'), hit('us', 2, 'dump'), down('kill', floor('them', 'short', [1.6, 2.6]), 'dump')], 1, 0.1, 'end', 1.0, [1, 'end'], { rate: 0.6 }); },
+
+    // the third touch
+    spike: function(){ return attacked('hard', [1], [kill('corner', [-3.2, 7.4])]); },
+    tip: function(){ return attacked('tip', [1, 2], [down('kill', floor('them', 'short', [2.2, 2.7]), 'tip')]); },
+    roll: function(){ return attacked('roll', [1, 2], [down('kill', floor('them', 'mid', [-0.6, 5.6]), 'roll')]); },
+    pipe: function(){ return clip('them', 'us', ours().concat([hit('us', 5, 'hard', [2]), kill('deep', [-1.8, 7.8])]), 2, 0.35, 'end', 1.1, [2, 'end'], { rate: 0.6 }); },
+
+    // what becomes of an attack
+    dug: function(){ return clip('them', 'them', ours().concat([hit('us', 3, 'hard', [1]), pass('them', 5, 'good', 'dig'), set('them', 2), hit('them', 3, 'hard'), down('kill', floor('us', 'mid'), 'hard')]), 3, 0.7, 5, 0.6, [3, 5], { rate: 0.6 }); },
+    stuff: function(){ return clip('them', 'them', ours().concat([hit('us', 3, 'hard', [1, 2]), block('stuff', { at: 'floor', team: 'us', area: 'net', by: 'them', from: 1 })]), 3, 0.7, 'end', 1.1, [3, 'end'], { rate: 0.5 }); },
+    tool: function(){ return clip('them', 'us', ours().concat([hit('us', 3, 'hard', [1, 2]), block('blockOut', { at: 'tool', team: 'them', idx: 1 })]), 3, 0.7, 'end', 1.1, [3, 'end'], { rate: 0.5, seed: 6 }); },
+    hitNet: function(){ return clip('them', 'them', ours().concat([hit('us', 3, 'hard', [1]), down('error', { at: 'net', team: 'us' }, 'hard')]), 3, 0.7, 'end', 1.1, [3, 'end'], { rate: 0.6 }); },
+    hitLong: function(){ return clip('them', 'them', ours().concat([hit('us', 3, 'hard', [1]), down('error', { at: 'out', team: 'them', dir: 'long', spot: [-1.5, 10.6] }, 'hard')]), 3, 0.7, 'end', 1.1, [3, 'end'], { rate: 0.6 }); },
+
+    // in or out, seen from above
+    onLine: function(){ return attacked('hard', [], [kill('line', [-4.5, 6.6])], { from: 3, lead: 0.5, path: [3, 'end'] }); },
+    justOut: function(){ return attacked('hard', [], [down('error', { at: 'out', team: 'them', dir: 'left', by: 'us', spot: [-4.85, 6.6] }, 'hard')], { winner: 'them', from: 3, lead: 0.5, path: [3, 'end'] }); },
+    antenna: function(){ return attacked('hard', [], [down('error', { at: 'antenna', team: 'them', by: 'us' }, 'hard')], { winner: 'them', from: 3, lead: 0.5, path: [3, 'end'] }); },
+    offBlock: function(){ return CLIPS.tool(); }
+  };
+
+  /* ---------- people who only walk ---------- */
+  var COL = G.C.COL_X, ROWS = [G.C.BACK_Z, G.C.FRONT_Z];
+  function spot(i){ return [[COL, ROWS[0]], [COL, ROWS[1]], [0, ROWS[1]], [-COL, ROWS[1]], [-COL, ROWS[0]], [0, ROWS[0]]][i]; }
+  // Our side alone on its half. `where` is a list of { t, at: { id: [x, z] } }: everyone who
+  // isn't there yet sets off at t and takes `T` seconds.
+  function walk(pos, queues, where, T, dur){
+    var S = P.plan({ teams: { us: { pos: pos, queues: E.copyQueues(queues) }, them: { pos: [null, null, null, null, null, null], queues: E.copyQueues(null) } }, serving: null, events: [], traits: traits, rand: T0() });
+    S.list.forEach(function(p){
+      var now = where[0].at[p.id];
+      p.x0 = now[0]; p.z0 = now[1]; p.yaw0 = G.baseYaw('us');
+      p.moods = [{ t: -1, k: 'ready' }];
+      where.slice(1).forEach(function(w){
+        var to = w.at[p.id];
+        if(Math.abs(to[0] - now[0]) + Math.abs(to[1] - now[1]) > 0.01) p.moves.push({ t0: w.t, t1: w.t + T, x0: now[0], z0: now[1], vx0: 0, vz0: 0, x1: to[0], z1: to[1], vx1: 0, vz1: 0 });
+        now = to;
+      });
+    });
+    S.dur = dur;
+    return S;
+  }
+  // One full cycle: a turn every two seconds or so, back to where it began.
+  function rotating(queues){
+    var pos = ['A','B','C','D','E','F'].map(us), q = E.copyQueues(queues), states = E.buildRotationStates(pos, q), EVERY = 2.1, where = [], steps = [], n = states.length;
+    for(var k=0;k<=n;k++){
+      var st = states[k % n], at = {};
+      st.positions.forEach(function(id, i){ at[id] = spot(i); });
+      E.ZONES.forEach(function(z){ st.queues[z].forEach(function(id, i){ var b = G.benchSpot('us', z, i); at[id] = [b.x, b.z]; }); });
+      where.push({ t: k*EVERY - 0.9, at: at });
+      if(k < n) steps.push({ t: k ? k*EVERY - 0.9 : -1, label: st.positions[0].slice(2) + ' serves' + (k ? subsLine(states[k-1], st) : '') });
+    }
+    return { plan: walk(pos, q, where, 1.25, n*EVERY + 0.4), from: 0, to: n*EVERY + 0.35, rate: 1, path: [], steps: steps, still: 0.05 };
+  }
+  function subsLine(was, now){
+    var on = now.positions.filter(function(id){ return was.positions.indexOf(id) < 0; }), off = was.positions.filter(function(id){ return now.positions.indexOf(id) < 0; });
+    return on.length ? '. ' + on.map(function(id){ return id.slice(2); }).join(' and ') + ' on, ' + off.map(function(id){ return id.slice(2); }).join(' and ') + ' off' : '';
+  }
+  // Waiting for a serve: everyone in order, or one of them out of it for a while.
+  function order(moved){
+    var W = P.formation('receive', 6), pos = ['1','2','3','4','5','6'].map(us), at = {}, wrong = {}, S;
+    pos.forEach(function(id, i){ at[id] = wrong[id] = W[i]; });
+    if(!moved) return { plan: walk(pos, null, [{ t: 0, at: at }], 1, 4), from: 0, to: 4, rate: 1, path: [], steps: [], still: 1 };
+    Object.keys(moved.to).forEach(function(n){ wrong[us(n)] = moved.to[n]; });
+    S = walk(pos, null, [{ t: 0, at: at }, { t: 0.9, at: wrong }, { t: 4.4, at: at }], 0.95, 6);
+    return { plan: S, from: 0, to: 6, rate: 1, path: [], steps: [], still: 3, warn: { ids: moved.pair.map(us), t0: 1.6, t1: 4.6 } };
+  }
+  var WALKS = {
+    turn: function(){ return rotating(null); },
+    sides: function(){ return rotating({ right: [us('G')], left: [us('H')] }); },
+    serve: function(){ return rotating({ serve: [us('G'), us('H')] }); },
+    left: function(){ return rotating({ left: [us('G'), us('H')] }); },
+    right: function(){ return rotating({ right: [us('G'), us('H')] }); },
+    inOrder: function(){ return order(null); },
+    frontBack: function(){ return order({ to: { 6: [0.3, 2.3], 3: [0.9, 3.6] }, pair: ['3','6'] }); },
+    leftRight: function(){ return order({ to: { 1: [-0.9, 6.9], 6: [0.9, 6.0] }, pair: ['1','6'] }); }
+  };
+
+  // How each animation is seen: from the side, from behind, from above, or from above our own half.
+  // `span` is how many metres across fit in, from left to right.
+  var SHOWS = {
+    rally:     { view: 'side', span: [9.4, -10.2], clips: ['rally'] },
+    turning:   { view: 'half', clips: ['turn'] },
+    serves:    { view: 'side', span: [12.7, -8.2], clips: ['underhand','float','jumpFloat','jump'], ghosts: true },
+    serveEnds: { view: 'side', span: [10.6, -11.6], clips: ['ace','cord','serveNet','serveLong'], ghosts: true },
+    passes:    { view: 'side', span: [9.4, -10.2], clips: ['receive','dig','dive','free'] },
+    passEnds:  { view: 'side', span: [12.8, -6.6], clips: ['passGood','passOff','passOver','passShank'] },
+    sets:      { view: 'back', span: [-6.2, 6.2], clips: ['setLeft','setRight','setBack','dump'], ghosts: true },
+    attacks:   { view: 'side', span: [6.8, -9.8], clips: ['spike','tip','roll','pipe'], ghosts: true },
+    attackEnds:{ view: 'side', span: [6.8, -11.6], clips: ['dug','stuff','tool','hitNet','hitLong'] },
+    lines:     { view: 'above', clips: ['onLine','justOut','antenna','offBlock'] },
+    overlap:   { view: 'half', clips: ['inOrder','frontBack','leftRight'] },
+    subs:      { view: 'half', clips: ['sides','serve','left','right'] }
+  };
+
+  function us(n){ return '~u' + n; }
+  function T0(){ return T.steady(11); }
+  function traits(team, id){ var n = id.charCodeAt(2); return { s: [0.97, 1, 1.03][n % 3], left: false, jump: 0.60 + (n % 4)*0.02 }; }
+  function side(team){ return { pos: ['1','2','3','4','5','6'].map(function(n){ return (team==='us' ? '~u' : '~t') + n; }), queues: E.copyQueues(null) }; }
+
+  var made = {};
+  function make(id){
+    if(made[id]) return made[id];
+    if(WALKS[id]) return (made[id] = WALKS[id]());
+    var c = CLIPS[id](), S = P.plan({ teams: { us: side('us'), them: side('them') }, serving: c.serving, events: c.events, winner: c.winner, next: null, carry: null, traits: traits, rand: T.steady(c.seed) });
+    function at(k){ return k==='end' ? S.tEnd : S.contacts[k].t; }
+    var path = [], t0 = at(c.path[0]) - 1e-4, t1 = at(c.path[1]) - 1e-4;
+    S.ball.forEach(function(f){
+      if(f.kind==='hold' || f.t0 < t0 || f.t0 >= t1) return;
+      for(var i=path.length ? 1 : 0, n=Math.max(2, Math.ceil(f.T/0.03));i<=n;i++){ var q = P.flightAt(f, f.t0 + f.T*i/n); path.push({ x: q.x, y: q.y, z: q.z, t: f.t0 + f.T*i/n }); }
+    });
+    var steps = (c.steps || []).map(function(label, i){ return { t: i < S.contacts.length ? S.contacts[i].t : S.tEnd, label: label }; });
+    return (made[id] = { plan: S, from: at(c.from) - c.lead, to: at(c.to) + c.tail, rate: c.rate, path: path, steps: steps, still: at(c.path[0]) + (at(c.path[1]) - at(c.path[0]))*0.5 });
+  }
+  return { SHOWS: SHOWS, make: make };
+})(VBEngine, VBTools, VBGeom, VBPlay);
+if(typeof module!=='undefined' && module.exports) module.exports = VBShow;
+</script>
 <script id="vb-help">
 /* =====================================================================
    VBHelp — the words on the Help page, and nothing else. A topic is
@@ -5750,11 +5971,18 @@ var VBHelp = { groups: [
       ['Playing time', 'How much of a set each player can expect.', '<b>Even it up between sets</b> starts each later set from the rotation that shares time out best, in a live match and in the Simulation.'],
       ['Best lineup', 'Plays thousands of sets to find the order that wins most often.', 'It plays against your Simulation opponent. The answer is only as good as the skill ratings you gave your players.']
     ] },
-    { id: 'subs', icon: '🔄', title: 'How subs rotate', lead: 'With 7 to 10 players, the extras come on as your team rotates. Pick one of these on the Lineup page.', facts: [
-      ['Left / right side', 'Subs wait on both sides of the court.', 'From the right, a sub comes on to serve as the Front Right player goes off. From the left, a sub comes on at Front Left as the Back Left player goes off. Whoever goes off joins the bench on that side.', 'sides'],
-      ['Off after serving', 'Whoever just served goes off.', 'The next sub comes on at back middle, Position 6. If the other team serves first, your starting server goes off at your first rotation without having served.', 'serve'],
-      ['Double left', 'One line of subs, all on the left.', 'For courts with no room on the right. The next sub comes on at Front Left as the Back Left player goes off. When you change ends, switch to Double right and the line keeps its order.', 'left'],
-      ['Double right', 'One line of subs, all on the right.', 'For courts with no room on the left. The next sub comes on to serve as the Front Right player goes off.', 'right'],
+    { id: 'subs', icon: '🔄', title: 'How subs rotate', lead: 'With 7 to 10 players, the extras come on as your team rotates. Pick one of these on the Lineup page.', shows: [
+      { id: 'subs', title: 'With two subs', open: true, clips: [
+        ['sides', 'Left / right side', 'One sub comes on to serve, another at front left.'],
+        ['serve', 'Off after serving', 'The server goes off, and a sub comes on at back middle.'],
+        ['left', 'Double left', 'Every sub comes on at front left.'],
+        ['right', 'Double right', 'Every sub comes on to serve.']
+      ] }
+    ], facts: [
+      ['Left / right side', 'Subs wait on both sides of the court.', 'From the right, a sub comes on to serve as the Front Right player goes off. From the left, a sub comes on at Front Left as the Back Left player goes off. Whoever goes off joins the bench on that side.'],
+      ['Off after serving', 'Whoever just served goes off.', 'The next sub comes on at back middle, Position 6. If the other team serves first, your starting server goes off at your first rotation without having served.'],
+      ['Double left', 'One line of subs, all on the left.', 'For courts with no room on the right. The next sub comes on at Front Left as the Back Left player goes off. When you change ends, switch to Double right and the line keeps its order.'],
+      ['Double right', 'One line of subs, all on the right.', 'For courts with no room on the left. The next sub comes on to serve as the Front Right player goes off.'],
       ['A full cycle', 'Everyone serves once and plays six rotations.', 'That holds for all four ways, with any number of subs.'],
       ['Who comes on next', 'The player marked <b>next in</b>.', 'Each bench is a line. Drag players to reorder it, or pick who’s next under Set positions.'],
       ['A starter is missing', 'The next sub covers their spot.', 'Check them off again and everything goes back to how it was. Or add a fill-in, who takes their exact spot.'],
@@ -5772,7 +6000,7 @@ var VBHelp = { groups: [
       ['Saving', 'Every tap is saved.', 'A locked phone or a closed page loses nothing, and the screen stays on during a match. Finished matches go to past results.']
     ] },
     { id: 'match', icon: '🎮', title: 'Simulation', lead: 'Watch your lineup play a match, point by point.', facts: [
-      ['Match length', 'A single set, best of 3 or best of 5.'],
+      ['Match length', 'A single set, best of 3 or best of 5.', 'Turn off Win by 2 if your league stops at 25. The same switch is in a live match.'],
       ['Computer opponents', 'A squad of 4 to 10, at skill 1 to 10.', 'Each opponent’s skills vary a little around that level, so they don’t all play the same.'],
       ['Your other team', 'Plays with its own lineup, skills and way of subbing.'],
       ['Speed', '0.5×, normal, 2.5× or 5×.', 'At 0.5× everything takes twice as long. You can change it, pause, or switch between 2D and 3D at any point in the match.'],
@@ -5829,23 +6057,98 @@ var VBHelp = { groups: [
     { id: 'about', icon: 'ℹ️', title: 'About', lead: 'VolleySimPro is one web page. There’s no account and no server behind it.', facts: [
       ['Your data', 'Stays in this browser, on this device.', 'Clearing the browser’s data deletes your teams, so keep a backup: More, then Share, then Everything.'],
       ['Home Screen', 'Add it to your phone and it opens like an app.', 'Use the button on the Home page, or your browser’s Share menu.'],
-      ['How it’s made', 'The code and how it works are <a href="https://github.com/hilal-safi/hilal-safi.github.io" target="_blank" rel="noopener">on GitHub</a>.']
+      ['How it’s made', 'The whole app is one HTML file.']
     ] }
   ] },
-  { title: 'Volleyball', topics: [
-    { id: 'basics', icon: '🏐', title: 'The basics', lead: 'Enough to follow a match, or to join one.', art: 'spots', facts: [
+  { title: 'How to play', topics: [
+    { id: 'basics', icon: '🏐', title: 'The basics', lead: 'Enough to follow a match, or to join one.', shows: [
+      { id: 'rally', title: 'One rally', open: true, clips: [['rally', '', 'Three touches at most, then it has to go over. If it lands in their court, it’s your point.']] },
+      { id: 'turning', title: 'Rotating', open: true, clips: [['turn', '', 'Win the serve back, and everyone moves one spot clockwise. Whoever gets to back right serves.']] }
+    ], facts: [
       ['Teams', 'Six a side.', 'Squads here go up to 10, with subs for the extra players. With 4 or 5 you can still play short.'],
-      ['Scoring', 'Every rally is a point. First to 25 takes the set, winning by 2.', 'Matches are usually best of 3 or best of 5 sets. A deciding set goes to 15, still winning by 2.'],
-      ['Rotating', 'Win the serve back, and everyone moves one spot clockwise.', 'That’s called a side-out. If you win a rally on your own serve, you stay where you are and the same player serves again.'],
-      ['Serving', 'Whoever is at back right, Position 1, serves.'],
-      ['Three touches', 'Usually a dig, a set and an attack.', 'A touch by a blocker doesn’t count. If a block goes out, the point goes to the hitter’s team.'],
+      ['Scoring', 'Every rally is a point. First to 25 takes the set, winning by 2.', 'Matches are usually best of 3 or best of 5 sets. A deciding set goes to 15, still winning by 2. Some house leagues drop the win by 2 to save time.'],
+      ['Side-out', 'Winning a rally the other team served.', 'You get the serve and rotate. If you win a rally on your own serve, you stay where you are and the same player serves again.'],
+      ['Three touches', 'Usually a pass, a set and an attack.', 'A touch by a blocker doesn’t count. If a block goes out, the point goes to the hitter’s team.'],
       ['Common faults', 'Hitting it out or into the net, touching the net, or holding the ball.', 'Stepping on the end line on a serve is one too, and so is playing the ball twice in a row.']
     ] },
-    { id: 'rules', icon: '📏', title: 'More rules', lead: 'Official indoor rules. Rec leagues often relax a few of them.', facts: [
+    { id: 'serving', icon: '🎯', title: 'Serving', lead: 'From behind the end line, over the net, into their court.', shows: [
+      { id: 'serves', title: 'Four ways to serve', open: true, clips: [
+        ['underhand', 'Underhand', 'The easiest to get over. Swing up under the ball, and it goes high and slow.'],
+        ['float', 'Float', 'A flat, firm hit with no spin. It wobbles, so it’s hard to read.'],
+        ['jumpFloat', 'Jump float', 'The same wobble from a short jump, so it comes in faster.'],
+        ['jump', 'Jump serve', 'Toss it high, run in and swing. Topspin pulls it down fast.']
+      ] },
+      { id: 'serveEnds', title: 'Where it can go', open: true, clips: [
+        ['ace', 'Ace', 'It lands before anyone gets a good touch. Your point.'],
+        ['cord', 'Clips the net', 'Still in play if it drops on their side.'],
+        ['serveNet', 'Into the net', 'It never crosses. Their point, and their serve.'],
+        ['serveLong', 'Long', 'It lands past the end line. Their point, and their serve.']
+      ] }
+    ], facts: [
+      ['Where to stand', 'Anywhere behind the end line.', 'Don’t touch the line until you’ve hit the ball. On a jump serve you can land inside the court.'],
+      ['Where to aim', 'Deep, or between two players.', 'Two players who both think the other one has it is the easiest ace there is.'],
+      ['How many tries', 'One. A missed serve is their point.']
+    ] },
+    { id: 'passing', icon: '🙌', title: 'Passing and setting', lead: 'The first two touches, which set up the third.', shows: [
+      { id: 'passes', title: 'The first touch', open: true, clips: [
+        ['receive', 'Pass', 'Forearms together, and send it up to the setter near the net.'],
+        ['dig', 'Dig', 'A pass off a hard spike. Get low and let it bounce off your arms.'],
+        ['dive', 'Dive', 'For a ball that’s about to drop in front of you.'],
+        ['free', 'Free ball', 'They couldn’t attack, so it comes over high and easy.']
+      ] },
+      { id: 'sets', title: 'Where a set can go', clips: [
+        ['setLeft', 'Left side', 'High, out to the left. The most common set.'],
+        ['setRight', 'Right side', 'Over the setter’s head to the player behind.'],
+        ['setBack', 'Back row', 'To someone who jumps from behind the attack line.'],
+        ['dump', 'Dump', 'The setter tips it over instead of setting.']
+      ] },
+      { id: 'passEnds', title: 'Where a pass can go', clips: [
+        ['passGood', 'To the setter', 'High and a step off the net, so every hitter is an option.'],
+        ['passOff', 'Off target', 'The setter has to chase it, and the attack gets easier to read.'],
+        ['passOver', 'Straight back over', 'An easy swing for them.'],
+        ['passShank', 'Shanked', 'Off the arms and out of reach. Their point.']
+      ] }
+    ], facts: [
+      ['Passing', 'Bend your knees and keep your arms still.', 'Your legs send the ball up. Swinging your arms sends it too far.'],
+      ['Setting', 'Fingertips, above your forehead.', 'Catching it, even for a moment, is a carry. Uneven hands can be called a double contact.'],
+      ['Call it', 'Shout “mine” early.', 'Most dropped balls fall between two players who said nothing.']
+    ] },
+    { id: 'hitting', icon: '💥', title: 'Hitting and blocking', lead: 'The third touch, and what can happen to it.', shows: [
+      { id: 'attacks', title: 'Ways to attack', open: true, clips: [
+        ['spike', 'Spike', 'A full swing, hit down into their court.'],
+        ['tip', 'Tip', 'A soft touch that drops just behind the block.'],
+        ['roll', 'Roll shot', 'A slower swing with topspin, over the block and down in the middle.'],
+        ['pipe', 'Back row', 'The jump has to start behind the attack line.']
+      ] },
+      { id: 'attackEnds', title: 'What happens next', open: true, clips: [
+        ['dug', 'Dug', 'They keep it up, and now it’s their turn to attack.'],
+        ['stuff', 'Blocked', 'Straight back down on your side. Their point.'],
+        ['tool', 'Off the block', 'It touches a blocker and goes out. Your point.'],
+        ['hitNet', 'Into the net', 'Their point.'],
+        ['hitLong', 'Out', 'Nobody touched it and it lands past the line. Their point.']
+      ] }
+    ], facts: [
+      ['Run-up', 'Three or four steps, then jump off both feet.', 'Start late rather than early, so you’re still going up when you meet the ball.'],
+      ['Hitting', 'Reach high and hit it in front of you.', 'Snapping your wrist over the ball gives it topspin and brings it down inside the lines.'],
+      ['Blocking', 'Hands up and over the net, fingers spread.', 'Jump just after the hitter does. A block doesn’t count as one of your three touches.']
+    ] },
+    { id: 'rules', icon: '📏', title: 'More rules', lead: 'Official indoor rules. Rec leagues often relax a few of them.', shows: [
+      { id: 'lines', title: 'In or out', open: true, clips: [
+        ['onLine', 'On the line', 'In. Touching any part of the line counts.'],
+        ['justOut', 'Just outside', 'Out, however close.'],
+        ['antenna', 'Hits the antenna', 'Out, wherever it lands.'],
+        ['offBlock', 'Off the block', 'It lands out, but a blocker touched it last, so it’s the hitter’s point.']
+      ] },
+      { id: 'overlap', title: 'Overlaps', clips: [
+        ['inOrder', 'In order', 'Front row ahead of the back row, and left, middle and right the right way round.'],
+        ['frontBack', 'Front and back', '6 is closer to the net than 3, who should be in front. That’s an overlap.'],
+        ['leftRight', 'Left and right', '1 has crossed to the left of 6. That’s an overlap too.']
+      ] }
+    ], facts: [
       ['Court', '18 m by 9 m, with an attack line 3 m from the net on each side.'],
       ['Net', '2.43 m for men, 2.24 m for women.', 'Rec and co-ed leagues vary. The 3D court here uses 2.35 m.'],
       ['The serve', 'From behind the end line, within 8 seconds of the whistle.', 'Toss or release the ball and hit it with one hand or arm. A serve that clips the net and goes over is in play.'],
-      ['In or out', 'On the line is in.', 'It’s out if it lands outside the lines, hits an antenna, crosses the net outside the antennas, or touches the ceiling or anything off the court. Some gyms play low ceilings as a house rule.'],
+      ['What’s out', 'A ball that lands outside the lines or hits an antenna.', 'Also one that crosses the net outside the antennas, or touches the ceiling or anything off the court. Some gyms play low ceilings as a house rule.'],
       ['Order at the serve', 'Players have to be in rotation order when the ball is served.', 'Each player has to be the right way round with their neighbours, front to back and left to right, or it’s an overlap fault. Once the ball is served, everyone can move. Since 2025 the international rules let the serving team stand anywhere, but your league may still hold both teams to it.'],
       ['Clean contacts', 'Any part of the body is fine. Hit the ball, don’t catch or throw it.', 'Nobody may touch it twice in a row, except after a block, or when it hits a player twice in one motion on the team’s first touch.'],
       ['At the net', 'Touching the net while playing the ball is a fault.', 'That’s for the part between the antennas. Crossing the centre line is only a fault if your whole foot lands on the other side.'],
@@ -5882,6 +6185,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     lineupMode: 'position', // list editor: 'position' (fill each spot) or 'player' (pick each player's spot)
     rotationIndex: 0,
     matchFormat: 1,       // 1 = single set, 3 = best of 3, 5 = best of 5
+    winBy: 2,             // the lead it takes to win a set: 2, or 1 for leagues that stop at 25
     opponentCount: 6,     // 4 to 10 — opponents are anonymous (Opponent 1..N)
     opponentSkill: 5,     // 1-10 overall opponent skill, set right before a match
     guestsToday: [],      // {id, name, replacingId} — same-day replacements, not part of the roster
@@ -6032,6 +6336,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     s.absentSpots = absent;
     s.rotationIndex = intIn(s.rotationIndex, 0, 1000, 0);
     s.matchFormat = E.FORMATS.indexOf(Number(s.matchFormat))>=0 ? Number(s.matchFormat) : 1;
+    s.winBy = s.winBy===1 ? 1 : 2;
     s.opponentCount = intIn(s.opponentCount, MIN_TEAM, MAX_TEAM, 6);
     s.opponentSkill = intIn(s.opponentSkill, 1, 10, 5);
     s.theme = s.theme==='light' ? 'light' : 'dark';
@@ -6084,7 +6389,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       var q = E.copyQueues(s.start.queues), pos = s.start.pos.map(function(id){ return known(id) ? id : null; });
       E.ZONES.forEach(function(z){ q[z] = q[z].filter(known); });
       if(E.countOnCourt(pos) < MIN_TEAM) ok = false;
-      return { start: { pos: pos, queues: q }, first: s.first, to: [15,21,25].indexOf(s.to)>=0 ? s.to : 25, log: s.log.filter(function(e){
+      return Object.assign({ start: { pos: pos, queues: q }, first: s.first, to: [15,21,25].indexOf(s.to)>=0 ? s.to : 25 }, s.by===1 ? { by: 1 } : {}, { log: s.log.filter(function(e){
         return e && (e.k==='p' || e.k==='t' ? side(e.w) : e.k==='s' ? known(e.a) && known(e.b) : e.k==='r' ? e.d===1 || e.d===-1 : e.k==='v' || e.k==='e');
       }).map(function(e){
         var c = { k: e.k };
@@ -6093,10 +6398,11 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         if(e.k==='s'){ c.a = e.a; c.b = e.b; }
         if(e.k==='r') c.d = e.d;
         return c;
-      }) };
+      }) });
     });
     if(!ok) return null;
     var out = { id: v.id, at: String(v.at || '').slice(0, 40), opp: typeof v.opp==='string' ? v.opp.slice(0, 40) : '', format: v.format, to: [15,21,25].indexOf(v.to)>=0 ? v.to : 25, names: names, sets: sets, ended: v.ended===true };
+    if(v.by===1) out.by = 1;
     if(side(v.nextFirst)) out.nextFirst = v.nextFirst;
     return out;
   }
@@ -6228,6 +6534,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       View3D.hide();
     }
     if(activeTab==='style' && tab!=='style') View3D.hide();
+    if(activeTab==='rules' && tab!=='rules') Shows.clear();
     if(tab==='rules'){ if(activeTab!=='rules') helpReturnTab = activeTab; }
     else navTab = UNDER_MORE.indexOf(tab)>=0 || (tab==='coach' && navTab==='more') ? 'more' : tab==='coach' ? 'lineup' : tab;
     activeTab = tab;
@@ -6283,6 +6590,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   function applyTheme(){
     document.documentElement.setAttribute('data-theme', state.theme==='light' ? 'light' : 'dark');
     View3D.setTheme(state.theme==='light');
+    Shows.redraw();
   }
   function toggleTheme(){
     state.theme = state.theme==='light' ? 'dark' : 'light';
@@ -7806,6 +8114,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   // first, so the score and commentary are never a frame behind the picture.
   function stageNow(){
     if(activeTab==='style') return demoStage();             // the Customize page plays its own
+    if(activeTab==='rules') return Shows.stage();           // and so does Help
     if(!sim || !sim.stage) return null;
     if(clock.on && matchTime() >= clock.next) tick();
     var t = matchTime();
@@ -7822,7 +8131,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   // Who was where at the start of a rally.
   function teamSnapshot(m){
     function team(t){ return { pos: t.pos.slice(), queues: E.copyQueues(t.queues), score: t.score }; }
-    return { us: team(m.us), them: team(m.them), serving: m.serving, rallyCount: m.rallyCount, target: m.target };
+    return { us: team(m.us), them: team(m.them), serving: m.serving, rallyCount: m.rallyCount, target: m.target, by: m.by };
   }
 
   /* ---------- match loop ---------- */
@@ -7944,6 +8253,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       running: true, paused: false, finished: false,
       speed: lastSimSpeed,
       format: state.matchFormat,
+      by: state.winBy,
       setNo: 0,                          // counts up as each set begins
       sets: [],                          // finished sets: [{us, them}]
       won: { us: 0, them: 0 },           // sets won
@@ -7989,7 +8299,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       if(!even || !sim.setNo || !benchedIn(lineup.queues).length) return lineup;
       var states = E.buildRotationStates(lineup.pos, lineup.queues), played = {};
       Object.keys(sim.players[key]).forEach(function(id){ played[id] = sim.players[key][id].points; });
-      var k = Tools.fairStart(states, played, E.setTarget(sim.format, sim.setNo + 1));
+      var k = Tools.fairStart(states, played, E.setTarget(sim.format, sim.setNo + 1), sim.by);
       return { pos: states[k].positions, queues: states[k].queues, turned: k };
     }
     sim.lineup = start('us', sim.lineup, state.evenTime);
@@ -8004,7 +8314,8 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       them: { pos: theirs.pos.slice(), queues: E.copyQueues(theirs.queues), score: 0 },
       serving: sim.firstServe,
       rallyCount: 0,
-      target: E.setTarget(sim.format, sim.setNo)
+      target: E.setTarget(sim.format, sim.setNo),
+      by: sim.by
     };
     sim.activeActor = null;
     startRally();
@@ -8201,7 +8512,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       var note = teams && benchedIn(teams.us.queues).concat(benchedIn(teams.them.queues)).length ? SUB_NOTE[state.subMode] : null;
       var opp = opponent(), ours = Math.min(attendeesNow().length, 6), theirs = Math.min(opp.size, 6);
       if(opp.team && teams && note && benchedIn(teams.them.queues).length && opp.subMode!==state.subMode) note = null;     // each team subs its own way
-      intro.textContent = (state.matchFormat===1 ? 'Play a full set to 25 (win by 2)' : 'First to '+E.setsToWin(state.matchFormat)+' sets: 25 points each, 15 in a deciding set, win by 2')+
+      intro.textContent = (state.matchFormat===1 ? (state.winBy===2 ? 'Play a full set to 25 (win by 2)' : 'First to 25 wins the set') : 'First to '+E.setsToWin(state.matchFormat)+' sets: 25 points each, 15 in a deciding set, '+(state.winBy===2 ? 'win by 2' : 'no win by 2'))+
         ' — '+(opp.team ? state.teamName+' vs '+opp.name+(ours===theirs ? '' : ', '+ours+' on court vs '+theirs)+'.' :
           ours===theirs ? 'your starting lineup vs '+opp.size+' opponents.' : ours+' of you on court vs '+theirs+'.')+(note ? ' '+note[0]+'.' : '');
     }
@@ -8405,6 +8716,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   // lost graphics context).
   function onView3DUnavailable(msg){
     showToast(msg, 4200);
+    if(activeTab==='rules'){ Shows.lost(); return; }
     state.simView = '2d';
     saveState();
     if(activeTab==='match') applyView();
@@ -8450,12 +8762,13 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     }
     var had = el.contains(document.activeElement) ? document.activeElement : null, refocus = null;
     if(had) ['size','format','opp'].forEach(function(k){ if(had.hasAttribute('data-'+k)) refocus = '[data-'+k+'="'+had.getAttribute('data-'+k)+'"]'; });
-    if(had && had.id==='oppSelect') refocus = '#oppSelect';
+    if(had && (had.id==='oppSelect' || had.id==='winByBtn')) refocus = '#' + had.id;
     el.innerHTML = '<div class="card opp-card'+(lockOpp ? ' locked' : '')+'">'+
       '<h2>Match setup</h2>'+
       '<div class="sub">Pick the match length and your opponent.</div>'+
-      (lockOpp ? '<div class="opp-summary wide-only">'+FORMAT_LABELS[sim.format]+' vs '+(opp.team ? escapeHtml(opp.name) : state.opponentCount+' players, skill '+state.opponentSkill+' ('+OPP_SKILL_LABELS[state.opponentSkill]+')')+'</div>' : '')+
+      (lockOpp ? '<div class="opp-summary wide-only">'+FORMAT_LABELS[sim.format]+(sim.by===2 ? '' : ', no win by 2')+' vs '+(opp.team ? escapeHtml(opp.name) : state.opponentCount+' players, skill '+state.opponentSkill+' ('+OPP_SKILL_LABELS[state.opponentSkill]+')')+'</div>' : '')+
       choices('format', 'Match length', E.FORMATS, state.matchFormat, function(v){ return FORMAT_LABELS[v]; })+
+      switchHtml('winByBtn', 'Win by 2', state.winBy===2, lockOpp ? ' disabled' : '')+
       (others.length ? who() : '')+
       (opp.team ? rival() : computer())+
       (others.length || lockOpp || isBlank(state) ? '' : '<div class="rival-add"><button type="button" class="text-btn" id="addRivalBtn">+ Add a second team to play</button><button type="button" class="text-btn" id="randomRivalBtn">🎲 Play a random team</button></div>')+
@@ -8470,6 +8783,12 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         renderOppSetup();
         onPreviewChanged();
       });
+    });
+    document.getElementById('winByBtn').addEventListener('click', function(){
+      state.winBy = 3 - state.winBy;
+      saveState();
+      renderOppSetup();
+      onPreviewChanged();
     });
     el.querySelectorAll('[data-opp]').forEach(function(b){ b.addEventListener('click', function(){ pickOpponent(b.getAttribute('data-opp'), '[data-opp="'+b.getAttribute('data-opp')+'"]'); }); });
     var list = document.getElementById('oppSelect'), edit = document.getElementById('editRivalBtn'), add = document.getElementById('addRivalBtn');
@@ -8520,7 +8839,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       if(!w || !h) return;
       if(canvas.width!==Math.round(w*dpr) || canvas.height!==Math.round(h*dpr)){ canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var flat = w > h*1.15, wide = flat ? 7.2 : 6.6, k = Math.min(w/(2*(flat ? LONG : wide)), h/(2*(flat ? wide : LONG))), paint = o.paint || courtPaint(), balls = o.ball || ballPaint(), cx = w/2, cy = h/2, HW = G.C.COURT_HALF_W, HL = G.C.COURT_HALF_L;
+      var flat = !o.half && w > h*1.15, wide = flat ? 7.2 : 6.6, k = o.half ? Math.min(w/14.2, h/11.7) : Math.min(w/(2*(flat ? LONG : wide)), h/(2*(flat ? wide : LONG))), paint = o.paint || courtPaint(), balls = o.ball || ballPaint(), cx = w/2, cy = o.half ? h/2 - 4.85*k : h/2, HW = G.C.COURT_HALF_W, HL = G.C.COURT_HALF_L;
       function at(x, z){ return flat ? { x: cx - z*k, y: cy + x*k } : { x: cx + x*k, y: cy + z*k }; }
       function rect(x0, z0, x1, z1){ var a = at(x0, z0), b = at(x1, z1); return [Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(a.x - b.x), Math.abs(a.y - b.y)]; }
       function line(x0, z0, x1, z1, width, colour, alpha){ var a = at(x0, z0), b = at(x1, z1); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = colour; g.lineWidth = width; g.globalAlpha = alpha || 1; g.stroke(); g.globalAlpha = 1; }
@@ -8543,6 +8862,11 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       [-1, 1].forEach(function(s){ disc(at(s*(HW + 0.6), 0), Math.max(3.4, k*0.16), '#f6f7f9'); disc(at(s*(HW + 0.6), 0), Math.max(2, k*0.09), '#2a313b'); });
       if(!S) return;
 
+      if(o.spots) [['Server',3,6.75],['Front Right',3,2.25],['Setter',0,2.25],['Front Left',-3,2.25],['Back Left',-3,6.75],['Libero',0,6.75]].forEach(function(q){
+        var a = at(q[1], q[2]), size = E.clamp(k*0.44, 11, 14);
+        g.font = '700 '+size.toFixed(1)+'px '+FACE; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = lightness(paint.inside) > 0.2 ? '#10151c' : '#ffffff'; g.fillText(q[0], a.x, a.y + (q[2] > 3 ? 1 : -1)*(E.clamp(k*0.56, 12, 27) + size*0.95));
+      });
+
       // everyone, the ones on the bench smaller
       P.ready(S);
       var kit = { us: teamPaint2(sideColour('us')), them: teamPaint2(sideColour('them')) }, busy = null, big = E.clamp(k*0.56, 12, 27), label = E.clamp(k*0.46, 10, 17), late = null;
@@ -8552,7 +8876,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         var m = at(late.x, late.z), u = (t - late.t)/1.5;
         g.beginPath(); g.arc(m.x, m.y, k*(0.18 + 0.55*u), 0, 7); g.strokeStyle = S.winner ? kit[S.winner].team : '#ffffff'; g.lineWidth = Math.max(2, k*0.10); g.globalAlpha = 1 - u; g.stroke(); g.globalAlpha = 1;
       }
-      var list = S.list.map(function(p){ var q = S.P[p.id]; return { p: q, s: at(P.tab(q.X, t, q.n), P.tab(q.Z, t, q.n)), off: q.idx < 0 }; }).sort(function(a, b){ return (b.off ? 1 : 0) - (a.off ? 1 : 0) || a.s.y - b.s.y; });
+      var list = S.list.map(function(p){ var q = S.P[p.id]; return { p: q, s: at(P.tab(q.X, t, q.n), P.tab(q.Z, t, q.n)), off: o.half ? Math.abs(P.tab(q.X, t, q.n)) > 5 : q.idx < 0 }; }).sort(function(a, b){ return (b.off ? 1 : 0) - (a.off ? 1 : 0) || a.s.y - b.s.y; });
       // names first, so none of them ever covers a number
       var next = {};
       ['us','them'].forEach(function(k2){ E.ZONES.forEach(function(z){ var q = S.teams[k2].queues[z]; if(q && q.length) next[q[0]] = true; }); });
@@ -8569,9 +8893,9 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         g.globalAlpha = 1;
       });
       list.forEach(function(e){
-        var c = kit[e.p.team], r = e.off ? big*0.66 : big, on = e.p.id===busy;
-        g.globalAlpha = e.off ? 0.8 : 1;
-        disc({ x: e.s.x + r*0.12, y: e.s.y + r*0.22 }, r*1.04, 'rgba(0,0,0,0.26)');
+        var c = kit[e.p.team], r = e.off ? big*0.66 : big, on = e.p.id===busy, seen = o.only && !o.only[e.p.id] ? 0.32 : e.off ? 0.8 : 1;
+        g.globalAlpha = seen;
+        if(seen > 0.5) disc({ x: e.s.x + r*0.12, y: e.s.y + r*0.22 }, r*1.04, 'rgba(0,0,0,0.26)');
         if(on) disc(e.s, r + Math.max(3, k*0.11), '#ffffff');
         disc(e.s, r, c.team);
         g.beginPath(); g.arc(e.s.x, e.s.y, r - 0.75, 0, 7); g.strokeStyle = c.ink==='#ffffff' ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.45)'; g.lineWidth = 1.5; g.stroke();
@@ -8579,6 +8903,23 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         g.fillText(String(numberOf(e.p.team, e.p.id)), e.s.x, e.s.y + r*0.06);
         g.globalAlpha = 1;
       });
+
+      if(o.warn && t > o.warn.t0 && t < o.warn.t1){
+        var two = list.filter(function(e){ return o.warn.ids.indexOf(e.p.id) >= 0; });
+        g.strokeStyle = '#ff5a4d'; g.lineWidth = Math.max(3, k*0.13);
+        two.forEach(function(e){ g.beginPath(); g.arc(e.s.x, e.s.y, big + g.lineWidth, 0, 7); g.stroke(); });
+      }
+      if(o.path && o.path.length){                                      // where the ball goes, brighter where it has been
+        var far = 0, was = null, pr = Math.max(2.2, k*0.09);
+        g.fillStyle = lightness(paint.inside) > 0.2 ? '#10151c' : '#ffe08a';
+        o.path.forEach(function(q){
+          var a = above(q);
+          if(was) far += Math.hypot(a.x - was.x, a.y - was.y);
+          if(!was || far >= pr*3.4){ far = 0; g.globalAlpha = q.t <= t ? 1 : 0.5; g.beginPath(); g.arc(a.x, a.y, pr, 0, 7); g.fill(); }
+          was = a;
+        });
+        g.globalAlpha = 1;
+      }
 
       // the ball: its shadow on the floor, and the ball above it, larger the higher it is
       if(S.still || !S.ball.length || t > S.fade[1]) return;
@@ -8611,12 +8952,13 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.strokeStyle = 'rgba(10,14,20,0.6)'; g.lineWidth = Math.max(1, r*0.09); g.stroke();
     }
     function numberOf(team, id){
+      if(id.charAt(0)==='~') return id.slice(2);                // the players in Help
       var p = team==='us' ? null : opponent().people[id];
       return (team==='us' ? jerseyFor(id) : p && p.no) || String(id).replace(/^.*\D/, '');      // "Opponent 3" and the like end in theirs
     }
     var paints = {};
     function teamPaint2(colour){ return paints[colour] || (paints[colour] = teamPaint(colour)); }
-    return { draw: draw, ball: paintBall };
+    return { draw: draw, ball: paintBall, kit: teamPaint2 };
   })();
 
   var View2D = (function(){
@@ -8814,7 +9156,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     var raf = null, lastTs = null, showing = false, inSight = true, dirty = true, skip = false, trouble = 0;
     var rigs = {}, castOf = null, idle = null, geos = {}, rest = null;
     var court = {};                                                 // floor, net, ball, stands and so on
-    var namesOn = true, detailsOn = false, full = false;
+    var namesOn = true, detailsOn = false, full = false, inHelp = false;
     var replay = null, lastRally = null, pov = null;
     var PHI_MIN = 0.10, PHI_MAX = 1.50;                            // how far the view tilts: straight down to nearly level
     var view = { cam: 'broadcast', dTheta: 0, dPhi: 0, tilt: 1.2, zoom: 1, touched: false, pos: null, look: null, fov: 40, blend: null, aspect: 1 };
@@ -8822,8 +9164,8 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
     function lerp(a, b, u){ return a + (b - a)*u; }
     function ease(u){ return VBBody.smooth(u); }
-    var labelFor = shortName;
-    function shirtNo(team, id){ var p = team==='us' ? null : opponent().people[id]; return team==='us' ? jerseyFor(id) : p ? p.no : String(id).replace(/\D/g, ''); }
+    function labelFor(team, id){ return id.charAt(0)==='~' ? '' : shortName(team, id); }        // the players in Help have no names
+    function shirtNo(team, id){ if(id.charAt(0)==='~') return id.slice(2); var p = team==='us' ? null : opponent().people[id]; return team==='us' ? jerseyFor(id) : p ? p.no : String(id).replace(/\D/g, ''); }
     function keep(o){ trash.push(o); return o; }
     function lin(hex){ return new THREE.Color(hex).convertSRGBToLinear(); }     // colours are written in sRGB
     function canvas(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -8998,6 +9340,9 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     }
     function ready(){
       ui.loading.hidden = true;
+      if(court.now !== place()) setPlace();
+      var help = activeTab==='rules';
+      if(help !== inHelp){ inHelp = help; view.dTheta = view.dPhi = 0; view.zoom = 1; view.touched = false; view.pos = null; showCamera(); }
       resize();
       castOf = null;                                               // names, numbers or looks may have changed meanwhile
       dirty = true;
@@ -9114,9 +9459,9 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         return ('0' + Math.round(255*(x <= 0.0031308 ? 12.92*x : 1.055*Math.pow(x, 1/2.4) - 0.055)).toString(16)).slice(-2);
       }).join('');
     }
-    function place(){ return state.style.clean ? 'plain' : state.style.hall==='outside' && state.style.court==='beach' ? 'shore' : state.style.hall; }
+    function place(){ return state.style.clean || activeTab==='rules' ? 'plain' : state.style.hall==='outside' && state.style.court==='beach' ? 'shore' : state.style.hall; }
     function setPlace(){
-      var now = place(), o = PLACES[now], L = court.lamps, extras = now!=='plain';
+      var now = court.now = place(), o = PLACES[now], L = court.lamps, extras = now!=='plain';
       if(!court.places[now]) guard(now, function(){
         into = court.places[now] = new THREE.Group();
         scene.add(into);
@@ -9715,9 +10060,37 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       // a ring under whoever has just played the ball
       var a = activeAt(S, t), r = court.ring; r.visible = !!a && namesOn && !(pov && pov.id===a.id);
       if(a){ var w = P3.ready(S).P[a.id], x = P3.tab(w.X, t, w.n), z = P3.tab(w.Z, t, w.n), age = t - a.t; r.position.set(x, 0.012, z); r.material.opacity = 0.7*(1 - ease((age - 0.6)/0.5)); var g0 = 1 + 0.25*(1 - ease(age/0.25)); r.scale.set(g0, g0, 1); }
+      drawHelp3d(S, t);
       // the planned path of the ball
       var f = detailsOn && !S.still ? P3.segAt(S, t) : null, L = court.arc; L.visible = !!f && f.kind!=='hold' && t < S.tEnd + 0.4 && f.T > 0.12;
       if(L.visible){ var p = L.geometry.attributes.position, n = L.userData.n; for(var i=0;i<n;i++){ var q = P3.flightAt(f, f.t0 + f.T*i/(n-1)); p.setXYZ(i, q.x, q.y, q.z); } p.needsUpdate = true; }
+    }
+    // Help: the ball's way through the air as a string of beads, and rings under two players to point out.
+    function drawHelp3d(S, t){
+      var D = court.beads, i, far, last, m, W = court.warn;
+      if(D) D.visible = false;
+      if(W) W.forEach(function(r){ r.visible = false; });
+      if(!S.show) return;
+      if(S.path && S.path.length){
+        if(!D){
+          D = court.beads = new THREE.InstancedMesh(keep(new THREE.SphereGeometry(0.055, 10, 8)), keep(new THREE.MeshBasicMaterial({ color: lin(state.theme==='light' ? 0xb06a00 : 0xffc34d), toneMapped: false })), 160);
+          D.frustumCulled = false; scene.add(D);
+        }
+        if(D.userData.of!==S){
+          D.userData.of = S; i = 0; far = 0; last = null; m = new THREE.Matrix4();
+          S.path.forEach(function(q){
+            if(last) far += Math.sqrt(Math.pow(q.x - last.x, 2) + Math.pow(q.y - last.y, 2) + Math.pow(q.z - last.z, 2));
+            if((!last || far >= 0.34) && i < 160){ far = 0; D.setMatrixAt(i++, m.makeTranslation(q.x, q.y, q.z)); }
+            last = q;
+          });
+          D.count = i; D.instanceMatrix.needsUpdate = true;
+        }
+        D.visible = true;
+      }
+      if(S.warn && t > S.warn.t0 && t < S.warn.t1){
+        if(!W) W = court.warn = [0,1].map(function(){ var r = mesh(keep(new THREE.RingGeometry(0.42, 0.56, 40)), keep(new THREE.MeshBasicMaterial({ color: lin(0xff4a3d), transparent: true, depthWrite: false, toneMapped: false })), 0, 0.016, 0, null, false); r.rotation.x = -Math.PI/2; r.renderOrder = 5; return r; });
+        S.warn.ids.forEach(function(id, n){ var p = P3.ready(S).P[id]; W[n].visible = true; W[n].position.set(P3.tab(p.X, t, p.n), 0.016, P3.tab(p.Z, t, p.n)); });
+      }
     }
     // Who played the ball last, for a moment after they do.
     function activeAt(S, t){ for(var i=S.contacts.length-1;i>=0;i--) if(S.contacts[i].t <= t + 0.10) return t - S.contacts[i].t < 1.2 && t < S.tEnd + 0.6 ? S.contacts[i] : null; return null; }
@@ -9838,7 +10211,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         var y = j.pelvis[1], lift = clamp(1 - (y - 0.9)/0.9, 0.25, 1);
         r.blob.position.set(j.pelvis[0], 0.007, j.pelvis[2]); r.blob.scale.set(1.0/lift, 0.9/lift, 1); r.blob.material.opacity = 0.52*lift;
         var on = act && act.id===p.id;
-        r.tagOn = namesOn && !(pov && pov.id===p.id); r.tag.visible = r.tagOn;
+        r.tagOn = namesOn && !S.show && !(pov && pov.id===p.id); r.tag.visible = r.tagOn;
         if(!r.tagOn) return;
         r.tag.position.set(j.pelvis[0], 0, j.pelvis[2]);
         var px = tall*(on ? 1.18 : p.idx < 0 ? 0.88 : 1); r.tag.scale.set(k*px*256/48, k*px, 1); r.tag.material.opacity = on ? 1 : p.idx < 0 ? 0.55 : 0.80;
@@ -9910,13 +10283,22 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
         default: s = wide ? { th: 0.0, ph: 1.215, r: 20.5, x: clamp(f.x*0.12, -0.5, 0.5)*track, y: 1.75 + clamp(f.y - 2.2, 0, 4)*0.14*track, z: clamp(f.z*0.24, -2.4, 2.4)*track, fov: fit(20.2, 20.5, 9.2) }
           : { th: H, ph: 1.06, r: 19.5, x: clamp(f.x*0.22, -1, 1)*track, y: 0.9 + clamp(f.y - 2.2, 0, 4)*0.10*track, z: clamp(f.z*0.13, -1.1, 1.1)*track + 0.1, fov: fit(12.6, 19.5, 13.8) };
       }
-      if(S.still && view.cam==='action') s.z = 0;
-      if(view.cam==='broadcast' && place()==='plain') s.y -= wide ? 0.45 : 0.70;        // no crowd or scoreboard to keep in the picture
+      if(S.show) s = helpShot(S.show, fit);
+      if(S.still && view.cam==='action' && !S.show) s.z = 0;
+      if(view.cam==='broadcast' && place()==='plain' && !S.show) s.y -= wide ? 0.45 : 0.70;        // no crowd or scoreboard to keep in the picture
       view.tilt = s.ph;
       var th = s.th + view.dTheta, ph = clamp(s.ph + view.dPhi, PHI_MIN, PHI_MAX), r = s.r;
       // The camera mostly turns to follow the ball, and only partly moves along with it.
       var go = view.dTheta || view.dPhi ? 1 : s.go || 0.55, pos = { x: s.x*go + r*Math.sin(ph)*Math.cos(th), y: Math.max(0.5, s.y + r*Math.cos(ph)), z: s.z*go + r*Math.sin(ph)*Math.sin(th) };
       return { pos: pos, look: { x: s.x, y: s.y, z: s.z }, fov: clamp(s.fov/view.zoom, 9, 82) };
+    }
+    // Help: stands still where the whole clip can be seen, facing the way the 2D picture does.
+    function helpShot(o, fit){
+      var H = Math.PI/2, a = o.span, w = a && Math.abs(a[1] - a[0]);
+      if(o.view==='back') return { th: H, ph: 1.30, r: 15, x: 0, y: 2.0, z: 1.2, go: 1, fov: fit(11.6, 15, 6.4) };
+      if(o.view==='half') return { th: H, ph: 0.74, r: 17, x: 0, y: 0.2, z: 5.1, go: 1, fov: fit(14.4, 17, 9.6) };
+      if(o.view==='above') return { th: 0, ph: 0.62, r: 21, x: 0, y: 0, z: 0, go: 1, fov: fit(22.5, 21, 11.5) };
+      return { th: 0, ph: 1.33, r: 22, x: 0, y: 2.1, z: (a[0] + a[1])/2, go: 1, fov: fit(w*0.98, 22, 8.6) };
     }
     // Close to the ball, then in on whoever won the point.
     function action(S, t, wide, fit){
@@ -10026,7 +10408,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     }
     // Picks the player nearest the tap, on screen, so small figures are easy to hit.
     function tap(cx, cy){
-      if(!renderer) return;
+      if(!renderer || inHelp) return;
       var r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(), best = null, bd = compact ? 26 : 20;
       function px(x, y, z){ v.set(x, y, z).project(camera); return v.z > 1 ? null : { x: r.left + (v.x + 1)/2*r.width, y: r.top + (1 - v.y)/2*r.height }; }
       Object.keys(rigs).forEach(function(id){
@@ -10869,14 +11251,14 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   /* ============================= PLAYING TIME ============================= */
   // How much of a set each player can expect, from this starting lineup. With
   // "even it up" on, each later set starts from the rotation that shares time out best.
-  function fairRotations(states, sets, target){
+  function fairRotations(states, sets, target, by){
     var played = {}, from = [];
     for(var s=0;s<sets;s++){
-      var k = s===0 ? 0 : Tools.fairStart(states, played, target), t = Tools.expectedTime(states, k, target);
+      var k = s===0 ? 0 : Tools.fairStart(states, played, target, by), t = Tools.expectedTime(states, k, target, by);
       Object.keys(t).forEach(function(id){ played[id] = (played[id] || 0) + t[id]; });
       from.push(k);
     }
-    return { from: from, played: played, total: Tools.rotationWeights(target).length*sets };
+    return { from: from, played: played, total: Tools.rotationWeights(target, by).length*sets };
   }
   function timeBars(list){            // [{ id, share: 0..1 }]
     return '<ul class="time-bars">'+list.map(function(p){
@@ -10884,13 +11266,13 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       return '<li><span class="time-name">'+escapeHtml(nameFor(p.id))+'</span><span class="time-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span><span class="time-pct">'+pct+'%</span></li>';
     }).join('')+'</ul>';
   }
-  function switchHtml(id, label, on){
-    return '<button type="button" class="switch" role="switch" id="'+id+'" data-focus-key="'+id+'" aria-checked="'+on+'"><span class="switch-dot" aria-hidden="true"></span><span>'+label+'</span></button>';
+  function switchHtml(id, label, on, more){                 // `more`: any other attributes
+    return '<button type="button" class="switch" role="switch" id="'+id+'" data-focus-key="'+id+'" aria-checked="'+on+'"'+(more || '')+'><span class="switch-dot" aria-hidden="true"></span><span>'+label+'</span></button>';
   }
   function playingTimeHtml(){
     var states = currentRotationStates, html = '<div class="card tool-card" id="playingTime"><h2>Playing time</h2>';
     if(!benchedIn(states[0].queues).length) return html + '<p class="tool-empty">No subs, so everyone plays every point.</p></div>';
-    var plan = fairRotations(states, state.evenTime ? 3 : 1, 25);
+    var plan = fairRotations(states, state.evenTime ? 3 : 1, 25, state.winBy);
     var list = Object.keys(plan.played).map(function(id){ return { id: id, share: plan.played[id]/plan.total }; }).sort(function(a, b){ return b.share - a.share; });
     return html + '<div class="sub">'+(state.evenTime ? 'Share of a three-set match each player is on court.' : 'Share of a set each player is on court, starting from this lineup.')+'</div>'+
       timeBars(list) + switchHtml('evenTimeBtn', 'Even it up between sets', state.evenTime)+
@@ -10902,7 +11284,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   // Anything that changes the answer. A result for another team or opponent isn't shown.
   function bestKey(){
     var d = getLineupData();
-    return JSON.stringify([state.teamId, state.subMode, state.assignments, state.subOrder, finderRival() ? teamsVersion + finderRival().team : [state.opponentCount, state.opponentSkill],
+    return JSON.stringify([state.teamId, state.winBy, state.subMode, state.assignments, state.subOrder, finderRival() ? teamsVersion + finderRival().team : [state.opponentCount, state.opponentSkill],
       d.attendees.slice().sort().map(function(id){ return [id, getPlayerSkill(id, 'serve'), getPlayerSkill(id, 'attack'), getPlayerSkill(id, 'receive')]; })]);
   }
   // Your other team, if that's who the Simulation is set to play and it can field a side.
@@ -10916,7 +11298,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     var run = best = { key: bestKey(), result: null, timer: null, finder: Tools.lineupFinder({
       ids: d.starters.filter(Boolean).concat(d.queues.right, d.queues.left, d.queues.serve),
       right: d.queues.right.length, left: d.queues.left.length, serve: d.queues.serve.length,
-      mode: state.subMode, skill: getPlayerSkill, oppCount: state.opponentCount, oppSkill: state.opponentSkill*10,
+      by: state.winBy, mode: state.subMode, skill: getPlayerSkill, oppCount: state.opponentCount, oppSkill: state.opponentSkill*10,
       opp: rival ? { pos: rival.pos, queues: theirQueues(rival), skills: skills } : null
     }) };
     renderBest(true);
@@ -11029,27 +11411,28 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
 
   // Our side for the next set: today's starting lineup, or with "even it up" on, the
   // rotation of it that shares playing time best.
-  function liveStart(sum, to){
+  function liveStart(sum, to, by){
     var d = getLineupData();
     if(!d.valid) return null;
     var start = { pos: d.starters, queues: d.queues, turned: 0 };
     if(state.evenTime && sum && benchedIn(d.queues).length){
-      var states = E.buildRotationStates(d.starters, d.queues), k = Tools.fairStart(states, sum.time, to);
+      var states = E.buildRotationStates(d.starters, d.queues), k = Tools.fairStart(states, sum.time, to, by);
       start = { pos: states[k].positions, queues: states[k].queues, turned: k };
     }
     return start;
   }
   function liveSetTo(match, no){ return match.format > 1 && no===match.format ? 15 : match.to; }
   function addLiveSet(first){
-    var live = state.live, no = live.sets.length + 1, sum = live.sets.length ? Tools.sumUpLive(live) : null, to = liveSetTo(live, no), start = liveStart(sum, to);
+    var live = state.live, no = live.sets.length + 1, sum = live.sets.length ? Tools.sumUpLive(live) : null, to = liveSetTo(live, no), start = liveStart(sum, to, live.by);
     if(!start){ showToast('Check in at least '+MIN_TEAM+' players first'); return false; }
     start.pos.concat(benchedIn(start.queues)).forEach(function(id){ if(id != null) live.names[id] = nameFor(id); });
-    live.sets.push({ start: { pos: start.pos, queues: start.queues }, first: first, to: to, log: [] });
+    live.sets.push(Object.assign({ start: { pos: start.pos, queues: start.queues }, first: first, to: to }, live.by===1 ? { by: 1 } : {}, { log: [] }));
     return true;
   }
   function startLive(){
     var s = state.liveSetup;
     state.live = { id: uid(), at: new Date().toISOString(), opp: s.opp.trim().slice(0, 40), format: s.format, to: s.to, names: {}, sets: [], ended: false };
+    if(state.winBy===1) state.live.by = 1;
     if(!addLiveSet(s.first)){ state.live = null; return; }
     liveSwap = null;
     liveTools = false;
@@ -11179,6 +11562,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       '<input type="text" id="liveOppInput" maxlength="40" placeholder="Opponent (optional)" aria-label="Opponent name" value="'+escapeHtml(s.opp)+'">'+
       '<div class="setup-label">Match length</div>'+choose('format', 'Match length', E.FORMATS.map(function(f){ return [f, FORMAT_LABELS[f]]; }), s.format)+
       '<div class="setup-label">Points in a set</div>'+choose('to', 'Points in a set', LIVE_TO.map(function(n){ return [n, String(n)]; }), s.to)+
+      switchHtml('liveWinBy', 'Win by 2', state.winBy===2, ' data-act="lead" data-key="lead"')+
       '<div class="setup-label">First serve</div>'+choose('first', 'First serve', [['us', state.teamName], ['them', s.opp.trim() || 'Opponents']], s.first)+
       (ready ? '<button type="button" class="btn btn-primary btn-block" data-act="start" data-key="start">Start match</button><p class="tool-note">Starts from the lineup on the Lineup page.</p>' :
         '<button type="button" class="btn btn-primary btn-block" data-act="lineup" data-key="lineup">'+(state.roster.length + state.guestsToday.length < MIN_TEAM ? 'Add players' : 'Pick who\'s here')+'</button><p class="tool-note">You need at least '+MIN_TEAM+' players checked in.</p>')+
@@ -11259,7 +11643,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       '<div class="live-actions"><button type="button" class="btn btn-secondary" data-act="undo" data-key="undo"'+(sum.points || sum.now.call || state.live.sets.length > 1 ? '' : ' disabled')+'>↶ Undo</button>'+timeoutBtn(sum, 'us')+timeoutBtn(sum, 'them')+'</div>';
   }
   function breakHtml(sum){
-    var live = state.live, w = sum.now.over, no = live.sets.length + 1, to = liveSetTo(live, no), start = liveStart(sum, to);
+    var live = state.live, w = sum.now.over, no = live.sets.length + 1, to = liveSetTo(live, no), start = liveStart(sum, to, live.by);
     var first = live.nextFirst || E.other(live.sets[live.sets.length-1].first);
     var head = w==='tie' ? 'Set '+(no-1)+' ends level' : liveTeam(w)+' take set '+(no-1);
     var note = !start ? 'Check in at least '+MIN_TEAM+' players on the Lineup page to go on.' :
@@ -11346,6 +11730,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     switch(act){
       case 'format': setup.format = +v; saveState(); renderLive(); break;
       case 'to': setup.to = +v; saveState(); renderLive(); break;
+      case 'lead': state.winBy = 3 - state.winBy; saveState(); renderLive(); break;
       case 'first': setup.first = v; saveState(); renderLive(); break;
       case 'start': startLive(); break;
       case 'lineup': setActiveTab(state.roster.length + state.guestsToday.length < MIN_TEAM ? 'roster' : 'lineup'); break;
@@ -12790,56 +13175,34 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   var helpContent = document.getElementById('helpContent'), helpTopic = 'start', helpFirst = 'start', helpWords = '';
   var TOPIC_FOR = { home: 'start', more: 'start', roster: 'teams', lineup: 'lineup', coach: 'lineup', match: 'match', live: 'live', games: 'games', split: 'games', share: 'share', style: 'style' };
 
-  /* ---------- drawings ---------- */
-  // A small court: 4 3 2 at the net, 5 6 1 behind. `on` and `off` are the spots where a sub
-  // comes on and a player goes off.
-  var SPOT_XY = { 4: [36, 26], 3: [60, 26], 2: [84, 26], 5: [36, 64], 6: [60, 64], 1: [84, 64] };
-  var SUB_ART = { sides: { on: [1, 4], off: [2, 5] }, left: { on: [4], off: [5] }, right: { on: [1], off: [2] }, serve: { on: [6], off: [1] } };
-  function arrow(kind, x0, y0, x1, y1){
-    var a = Math.atan2(y1 - y0, x1 - x0), w = 5;
-    function p(d){ return (x1 - w*Math.cos(a + d)).toFixed(1)+' '+(y1 - w*Math.sin(a + d)).toFixed(1); }
-    return '<path class="art-'+kind+'" d="M'+x0+' '+y0+'L'+x1+' '+y1+'M'+p(0.6)+'L'+x1+' '+y1+'L'+p(-0.6)+'"/>';
+  /* ---------- where this copy's code lives ---------- */
+  // Each site links to its own repository. A copy on another GitHub Pages address says
+  // which repository it is in the address itself. Anywhere else there's no link.
+  var SOURCES = { 'hilal-safi.github.io': 'hilal-safi/hilal-safi.github.io', 'court-side.parkercloud.ca': 'Brandon-Parker9/court-side' };
+  function sourceRepo(host, path){
+    var pages = /^([a-z0-9-]+)\.github\.io$/.exec(host), dir = path.split('/')[1];
+    if(SOURCES[host]) return SOURCES[host];
+    if(/(^|\.)parkercloud\.ca$/.test(host)) return SOURCES['court-side.parkercloud.ca'];
+    return pages ? pages[1] + '/' + (dir && !/\./.test(dir) ? dir : host) : '';
   }
-  function subsArt(mode){
-    var a = SUB_ART[mode], out = '<rect class="art-floor" x="20" y="8" width="80" height="78" rx="3"/><path class="art-line" d="M20 45H100"/><path class="art-net" d="M20 8H100"/>';
-    Object.keys(SPOT_XY).forEach(function(n){
-      var at = SPOT_XY[n], on = a.on.indexOf(+n) >= 0, off = a.off.indexOf(+n) >= 0, left = at[0] < 60;
-      if(on) out += mode==='serve' ? arrow('in', at[0], 97, at[0], at[1] + 11) : arrow('in', left ? 2 : 118, at[1], at[0] + (left ? -11 : 11), at[1]);
-      if(off) out += arrow('out', at[0] + (left ? -11 : 11), at[1], left ? 2 : 118, at[1]);
-      out += '<circle class="'+(on ? 'on' : off ? 'off' : '')+'" cx="'+at[0]+'" cy="'+at[1]+'" r="8.5"/><text x="'+at[0]+'" y="'+(at[1] + 3.6)+'"'+(on ? ' class="on"' : '')+'>'+n+'</text>';
-    });
-    return '<svg class="help-svg" viewBox="0 0 120 98">'+out+'</svg>';
-  }
-  var HELP_ART = {
-    // the six positions and the way round everyone moves
-    spots: function(){
-      var at = { 4: [52, 50], 3: [130, 50], 2: [208, 50], 5: [52, 138], 6: [130, 138], 1: [208, 138] }, out = '<rect class="art-floor" x="8" y="10" width="244" height="174" rx="5"/><path class="art-line" d="M8 92H252"/><path class="art-net" d="M8 10H252"/>';
-      [[4, 3], [3, 2], [6, 5], [1, 6]].forEach(function(m){ var a = at[m[0]], b = at[m[1]], s = b[0] > a[0] ? 1 : -1; out += arrow('in', a[0] + 25*s, a[1], b[0] - 25*s, b[1]); });
-      out += arrow('in', 208, 74, 208, 114) + arrow('in', 52, 114, 52, 74);
-      Object.keys(at).forEach(function(n){
-        var p = at[n], serves = n==='1';
-        out += '<circle class="'+(serves ? 'on' : '')+'" cx="'+p[0]+'" cy="'+p[1]+'" r="17"/><text class="big'+(serves ? ' on' : '')+'" x="'+p[0]+'" y="'+(p[1] + 6.5)+'">'+n+'</text><text class="name" x="'+p[0]+'" y="'+(p[1] + (p[1] < 92 ? -23 : 32))+'">'+ROLE_LABELS['P'+n]+'</text>';
-      });
-      return '<svg class="help-svg wide-art" viewBox="0 0 260 194" role="img" aria-label="A court seen from above with the net at the top. In front from left to right are positions 4, 3 and 2, and behind them 5, 6 and 1. Arrows go round clockwise.">'+out+'</svg>'+
-        '<figcaption><b>Clockwise, one spot at a time.</b> The six positions, with the names the app gives them. Position 1 serves.</figcaption>';
-    },
-    // what a rally is made of
-    rally: function(){
-      return '<ol class="help-flow">'+['Serve', 'Pass', 'Set', 'Attack', 'Block or dig'].map(function(w){ return '<li>'+w+'</li>'; }).join('')+'</ol><figcaption>A dig starts it again from the set, until someone wins the point.</figcaption>';
-    }
-  };
+  VBHelp.groups.forEach(function(g){ g.topics.forEach(function(t){ (t.facts || []).forEach(function(f){
+    var repo = f[0]==='How it’s made' && sourceRepo(location.hostname.toLowerCase(), location.pathname);
+    if(repo) f[1] = 'The code and how it works are <a href="https://github.com/'+escapeHtml(repo)+'" target="_blank" rel="noopener">on GitHub</a>.';
+  }); }); });
 
   /* ---------- one topic ---------- */
   function factHtml(f, open){
-    var line = (f[3] ? '<i class="fact-art" aria-hidden="true">'+subsArt(f[3])+'</i>' : '')+'<strong>'+f[0]+'</strong><span>'+f[1]+'</span>', kind = 'fact'+(f[3] ? ' with-art' : '');
-    return f[2] ? '<details class="'+kind+'"'+(open ? ' open' : '')+'><summary>'+line+'</summary><p>'+f[2]+'</p></details>' : '<div class="'+kind+'">'+line+'</div>';
+    var line = '<strong>'+f[0]+'</strong><span>'+f[1]+'</span>';
+    return f[2] ? '<details class="fact"'+(open ? ' open' : '')+'><summary>'+line+'</summary><p>'+f[2]+'</p></details>' : '<div class="fact">'+line+'</div>';
   }
   function factsHtml(facts, open){
-    function some(list, kind){ return list.length ? '<div class="'+kind+'">'+list.map(function(f){ return factHtml(f, typeof open==='function' ? open(f) : open); }).join('')+'</div>' : ''; }
-    return some(facts.filter(function(f){ return f[3]; }), 'fact-pics')+(facts.some(function(f){ return f[3]; }) ? '<p class="art-key" aria-hidden="true"><i></i><span>comes on</span><i class="off"></i><span>goes off</span></p>' : '')+some(facts.filter(function(f){ return !f[3]; }), 'facts');
+    return facts.length ? '<div class="facts">'+facts.map(function(f){ return factHtml(f, typeof open==='function' ? open(f) : open); }).join('')+'</div>' : '';
   }
   function topicBody(t){
-    return (t.art ? '<figure class="help-art">'+HELP_ART[t.art]()+'</figure>' : '')+
+    var shows = t.shows || [];
+    return shows.filter(function(w){ return w.open; }).map(Shows.html).join('')+
+      (t.art==='rally' ? '<figure class="help-art"><ol class="help-flow">'+['Serve', 'Pass', 'Set', 'Attack', 'Block or dig'].map(function(w){ return '<li>'+w+'</li>'; }).join('')+'</ol><figcaption>A dig starts it again from the set, until someone wins the point.</figcaption></figure>' : '')+
+      shows.filter(function(w){ return !w.open; }).map(Shows.html).join('')+
       (t.steps ? '<ol class="help-steps">'+t.steps.map(function(s){
         return '<li><strong>'+s[0]+'</strong><span>'+s[1]+'</span>'+(s[2] ? '<div>'+Object.keys(s[2]).map(function(to){ return '<button type="button" class="text-btn" data-to="'+to+'">'+s[2][to]+' ›</button>'; }).join('')+'</div>' : '')+'</li>';
       }).join('')+'</ol>' : '')+
@@ -12855,9 +13218,244 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   function allButton(){ return '<button type="button" class="help-all" id="helpAll"></button>'; }
   function topicName(t){ return '<i aria-hidden="true">'+t.icon+'</i>'+t.title; }
 
+  /* ---------- the animations ---------- */
+  // Each figure plays one of its clips (see VBShow) on a small canvas, in 2D until its 3D
+  // button is pressed. There's one 3D court, so it moves to whichever figure asked last.
+  // Only what's on the screen is drawn.
+  var Shows = (function(){
+    var P = VBPlay, list = [], in3d = null, like3d = false, raf = null, eye = null, FACE = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
+
+    /* what goes on the page */
+    function html(w){
+      var def = VBShow.SHOWS[w.id], many = w.clips.length > 1, now = '<div class="show-now" aria-hidden="true"></div>';
+      var tools = '<div class="show-tools"><button type="button" class="show-play" data-play></button>'+
+          '<div class="segmented" role="group" aria-label="View"><button type="button" data-in="2d">2D</button><button type="button" data-in="3d">3D</button></div></div>';
+      var body = '<div class="show-stage '+def.view+'" data-stage="'+w.id+'"><canvas role="img" aria-label="'+escapeHtml(plainText(w.title+(w.clips[0][1] ? ': '+w.clips[0][1] : '')))+'"></canvas><div class="show-3d" hidden></div>'+(def.view==='half' ? '' : now)+'</div>'+
+        (def.view==='half' && w.id!=='overlap' ? now : '')+
+        (many ? '<div class="show-clips" role="group" aria-label="'+escapeHtml(w.title)+'">'+w.clips.map(function(c, i){ return '<button type="button" data-clip="'+c[0]+'" aria-pressed="'+(!i)+'">'+c[1]+'</button>'; }).join('')+'</div>' : '')+
+        '<p class="show-say"'+(many ? ' aria-live="polite"' : '')+'>'+w.clips[0][2]+'</p>';
+      return w.open ? '<section class="show" data-show="'+w.id+'"><div class="show-head"><h3>'+w.title+'</h3>'+tools+'</div>'+body+'</section>' :
+        '<details class="show" data-show="'+w.id+'"'+(state.helpFull ? ' open' : '')+'><summary><h3>'+w.title+'</h3></summary><div class="show-head">'+tools+'</div>'+body+'</details>';
+    }
+    function words(id){ var found; VBHelp.groups.forEach(function(g){ g.topics.forEach(function(t){ (t.shows || []).forEach(function(w){ if(w.id===id) found = w; }); }); }); return found; }
+
+    /* starting and stopping */
+    function clear(){
+      if(in3d) put2d(in3d);
+      list = [];
+      if(eye) eye.disconnect();
+      eye = null;
+      if(raf) cancelAnimationFrame(raf);
+      raf = null;
+    }
+    function start(root){
+      list = [].map.call(root.querySelectorAll('[data-show]'), function(el){
+        var id = el.getAttribute('data-show'), w = words(id), s = { id: id, el: el, words: w, def: VBShow.SHOWS[id], clip: w.clips[0][0], canvas: el.querySelector('canvas'), stage: el.querySelector('.show-stage'), playing: !stillPlease.matches, seen: false, at: performance.now(), t: null };
+        if(!s.playing) s.t = VBShow.make(s.clip).still;
+        buttons(s);
+        return s;
+      });
+      if(!list.length) return;
+      if(window.IntersectionObserver){
+        eye = new IntersectionObserver(function(es){
+          es.forEach(function(e){ var s = list.filter(function(q){ return q.stage===e.target; })[0]; if(!s) return; if(e.isIntersecting && !s.seen && s.playing && !s.shown) rewind(s); s.seen = e.isIntersecting; if(s.seen) s.shown = true; });
+          go();
+        }, { rootMargin: '60px' });
+        list.forEach(function(s){ eye.observe(s.stage); });
+      } else list.forEach(function(s){ s.seen = true; });
+      if(like3d){ var first = list.filter(function(s){ return s.words.open; })[0]; if(first && wideScreen.matches) put3d(first); }
+      go();
+    }
+    function rewind(s){ s.at = performance.now(); }
+    function go(){ if(!raf && activeTab==='rules') raf = requestAnimationFrame(tickAll); }
+    function tickAll(){
+      raf = null;
+      if(activeTab!=='rules') return;
+      var again = false;
+      list.forEach(function(s){
+        if(!s.seen || !s.canvas.isConnected) return;
+        var m = VBShow.make(s.clip), t = timeOf(s, m);
+        if(s!==in3d) draw(s, m, t);
+        tell(s, m, t);
+        if(s.playing) again = true;
+      });
+      if(again) go();
+    }
+    // Match time now. A rally rests for a moment on its last picture before it starts over.
+    function timeOf(s, m){
+      if(!s.playing) return s.t;
+      var span = m.to - m.from, x = (performance.now() - s.at)/1000*m.rate;
+      return m.from + Math.min(span, x % (span + (m.path.length ? 0.5 : 0)));
+    }
+    function tell(s, m, t){
+      var now = '', el = s.el.querySelector('.show-now');
+      if(!el) return;
+      m.steps.forEach(function(q){ if(t >= q.t) now = q.label; });
+      if(el.textContent!==now) el.textContent = now;
+    }
+    function buttons(s){
+      var b = s.el.querySelector('[data-play]'), label = s.playing ? 'Pause' : 'Play';
+      if(b.getAttribute('aria-label')!==label){ b.innerHTML = s.playing ? PAUSE : PLAY; b.setAttribute('aria-label', label); b.title = label; }
+      s.el.querySelectorAll('[data-in]').forEach(function(q){ var on = (q.getAttribute('data-in')==='3d')===(s===in3d); q.classList.toggle('active', on); q.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      s.el.querySelectorAll('[data-clip]').forEach(function(q){ q.setAttribute('aria-pressed', q.getAttribute('data-clip')===s.clip ? 'true' : 'false'); });
+    }
+    function put3d(s){
+      if(in3d) put2d(in3d, true);
+      in3d = s;
+      s.canvas.hidden = true;
+      s.stage.querySelector('.show-3d').hidden = false;
+      buttons(s);
+      View3D.show(s.stage.querySelector('.show-3d'));
+    }
+    function put2d(s, moving){
+      in3d = null;
+      if(!moving) View3D.hide();
+      View3D.detach();
+      s.canvas.hidden = false;
+      s.stage.querySelector('.show-3d').hidden = true;
+      buttons(s);
+      go();
+    }
+    // Everything a tap can do here. True if this was one of them.
+    function click(at){
+      var b = at.closest('[data-play], [data-in], [data-clip]'), el = b && b.closest('[data-show]'), s = el && list.filter(function(q){ return q.el===el; })[0], m, c;
+      if(!s) return false;
+      if(b.hasAttribute('data-play')){
+        m = VBShow.make(s.clip);
+        if(s.playing){ s.t = timeOf(s, m); s.playing = false; }
+        else { s.at = performance.now() - (s.t===m.still && stillPlease.matches ? 0 : (s.t - m.from)/m.rate*1000); s.playing = true; }
+      } else if(b.hasAttribute('data-in')){
+        like3d = b.getAttribute('data-in')==='3d';
+        if(like3d && s!==in3d) put3d(s); else if(!like3d && s===in3d) put2d(s);
+      } else {
+        s.clip = b.getAttribute('data-clip');
+        c = s.words.clips.filter(function(q){ return q[0]===s.clip; })[0];
+        s.el.querySelector('.show-say').innerHTML = c[2];
+        s.canvas.setAttribute('aria-label', s.words.title+': '+c[1]);
+        if(!s.playing && stillPlease.matches) s.t = VBShow.make(s.clip).still; else s.playing = true;
+        rewind(s);
+      }
+      buttons(s);
+      go();
+      return true;
+    }
+    // What the 3D court plays while this page is open.
+    function stage(){
+      if(!in3d) return null;
+      var m = VBShow.make(in3d.clip);
+      m.plan.show = in3d.def; m.plan.path = m.path; m.plan.warn = m.warn;
+      return { plan: m.plan, t: timeOf(in3d, m), rate: m.rate, moving: in3d.playing };
+    }
+
+    /* ---------- drawing in 2D ---------- */
+    function draw(s, m, t){
+      if(!s.canvas.clientWidth) return;
+      P.ready(m.plan);
+      if(s.def.view==='side' || s.def.view==='back') sideOn(s, m, t);
+      else FlatCourt.draw(s.canvas, m.plan, t, { names: false, half: s.def.view==='half', path: m.path, spots: s.def.view==='half' && s.id!=='overlap', warn: m.warn, only: s.def.view==='above' ? solidFor(m) : null });
+    }
+    function solidFor(m){                                    // who the clip is about; everyone else is faint
+      if(m.cast) return m.cast;
+      var on = m.cast = {};
+      m.plan.contacts.forEach(function(c){ if(c.t > m.from - 0.05 && c.t < m.to) on[c.id] = true; });
+      m.plan.list.forEach(function(p){ p.clips.forEach(function(c){ if(c.name==='block' && c.tc > m.from && c.tc < m.to) on[p.id] = true; }); });
+      return on;
+    }
+    // From the sideline, or from behind our side: how high the ball goes, which a court from above can't show.
+    function sideOn(s, m, t){
+      var c = s.canvas, S = m.plan, w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2.5, window.devicePixelRatio || 1), g = c.getContext('2d'), light = state.theme==='light';
+      if(c.width!==Math.round(w*dpr) || c.height!==Math.round(h*dpr)){ c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var back = s.def.view==='back', a = s.def.span[0], b = s.def.span[1], k = w/Math.abs(b - a), base = h - Math.max(13, k*0.75), paint = courtPaint(), HL = G.C.COURT_HALF_L, HW = G.C.COURT_HALF_W, net = G.C.NET_TOP, on = solidFor(m);
+      function X(p){ return back ? (p.x - a)*k : (a - p.z)*k; }
+      function Y(p){ return base - p.y*k; }
+      function V(q){ return { x: q[0], y: q[1], z: q[2] }; }
+      function line(x0, y0, x1, y1, width, colour){ g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = width; g.strokeStyle = colour; g.stroke(); }
+      var next = m.steps.reduce(function(n, q){ return q.t > t && q.t < n ? q.t : n; }, 1e9);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.fillStyle = light ? '#e4e9ee' : '#171d26'; g.fillRect(0, 0, w, h);
+      // the floor, with the court on it
+      var from = back ? X({ x: -HW }) : X({ z: HL }), to = back ? X({ x: HW }) : X({ z: -HL });
+      g.fillStyle = paint.outside; g.fillRect(0, base, w, h - base);
+      g.fillStyle = paint.inside; g.fillRect(from, base, to - from, h - base);
+      line(from, base, to, base, Math.max(1.6, k*0.06), paint.lines);
+      (back ? [-HW, HW] : [HL, -HL, 3, -3]).forEach(function(q){ var x = X(back ? { x: q } : { z: q }), deep = Math.abs(q) > 4 || back; g.globalAlpha = deep ? 1 : 0.7; line(x, base, x, h, Math.max(1.6, k*0.06), paint.lines); g.globalAlpha = 1; });
+      if(k > 28 && !back){
+        g.font = '600 12px '+FACE; g.textBaseline = 'middle'; g.fillStyle = lightness(paint.inside) > 0.2 ? '#10151c' : '#ffffff'; g.textAlign = 'left';
+        g.fillText('End line', X({ z: HL }) + 7, (base + h)/2 + 1); g.fillText('Attack line', X({ z: 3 }) + 7, (base + h)/2 + 1);
+      }
+      // the ways the other clips here go, faintly
+      if(s.def.ghosts) s.def.clips.forEach(function(id){ if(id!==s.clip) dots(VBShow.make(id).path, -1, 0.20); });
+      var order = S.list.map(function(p){ return { p: p, j: P.playerAt(S, p, t, null, true) }; }).sort(function(q, r){ return back ? q.j.pelvis[2] - r.j.pelvis[2] : q.j.pelvis[0] - r.j.pelvis[0]; });
+      if(back){ order.filter(function(q){ return q.j.pelvis[2] < 0; }).forEach(person); theNet(); order.filter(function(q){ return q.j.pelvis[2] >= 0; }).forEach(person); }
+      else { order.filter(function(q){ return !on[q.p.id]; }).forEach(person); theNet(); order.filter(function(q){ return on[q.p.id]; }).forEach(person); }
+      dots(s.playing && m.steps.length ? m.path.filter(function(q){ return q.t <= next; }) : m.path, t, 1);     // a whole rally shows one flight at a time
+      ball();
+
+      function theNet(){
+        var post = light ? '#7b8794' : '#97a3b1', tape = light ? '#ffffff' : '#f6f7f9';
+        if(back){
+          [-1, 1].forEach(function(q){ line(X({ x: q*(HW + 0.7) }), base, X({ x: q*(HW + 0.7) }), base - (net + 0.08)*k, Math.max(3, k*0.10), post); });
+          var x0 = X({ x: -HW - 0.7 }), x1 = X({ x: HW + 0.7 });
+          g.globalAlpha = 0.45;
+          for(var x=x0;x<=x1;x+=k*0.22) line(x, base - net*k, x, base - (net - 1)*k, 0.8, post);
+          for(var y=0;y<=1;y+=0.2) line(x0, base - (net - y)*k, x1, base - (net - y)*k, 0.8, post);
+          g.globalAlpha = 1;
+          line(x0, base - net*k, x1, base - net*k, Math.max(3, k*0.09), tape);
+          [-1, 1].forEach(function(q){ antenna(X({ x: q*HW })); });
+        } else {
+          var n = X({ z: 0 });
+          line(n, base, n, base - net*k, Math.max(2, k*0.06), post);
+          line(n, base - (net - 1)*k, n, base - net*k, Math.max(5, k*0.15), tape);
+          g.setLineDash([k*0.16, k*0.16]); g.lineCap = 'butt'; line(n, base - (net - 1)*k, n, base - net*k, Math.max(2, k*0.07), '#5d6976'); g.setLineDash([]); g.lineCap = 'round';
+          antenna(n);
+        }
+      }
+      function antenna(x){ g.lineCap = 'butt'; for(var i=0;i<4;i++) line(x, base - (net + i*0.2)*k, x, base - (net + 0.2 + i*0.2)*k, Math.max(2, k*0.05), i%2 ? '#ffffff' : '#e23b3b'); g.lineCap = 'round'; }
+      function person(q){
+        var j = q.j, kit = FlatCourt.kit(sideColour(q.p.team)), skin = SKIN_TONES[START_LOOK.skin], hair = HAIR_TINTS[START_LOOK.tint][0], near = back ? (j.legR.hip[2] > j.legL.hip[2]) : (j.legR.hip[0] > j.legL.hip[0]), u = k*(q.p.s || 1);
+        function limb(pts, width, colour){ g.beginPath(); pts.forEach(function(v, i){ var o = V(v); if(i) g.lineTo(X(o), Y(o)); else g.moveTo(X(o), Y(o)); }); g.lineWidth = Math.max(1.4, u*width); g.strokeStyle = colour; g.stroke(); }
+        function mix(v, r, f){ return [0,1,2].map(function(i){ return v[i] + (r[i] - v[i])*f; }); }
+        function leg(L){ limb([L.hip, L.knee, L.ankle], 0.15, skin); limb([L.hip, mix(L.hip, L.knee, 0.55)], 0.20, kit.dark || '#1d222a'); limb([L.ankle, mix(L.ankle, L.knee, 0.10)], 0.15, light ? '#4a5562' : '#eceae4'); }
+        function arm(A){ limb([A.shoulder, A.elbow, A.palm], 0.105, skin); limb([A.shoulder, mix(A.shoulder, A.elbow, 0.5)], 0.14, kit.team); }
+        g.globalAlpha = on[q.p.id] ? 1 : light ? 0.20 : 0.24;
+        arm(near ? j.armL : j.armR); leg(near ? j.legL : j.legR);
+        limb([j.pelvis, j.shoulders], 0.34, kit.team);
+        leg(near ? j.legR : j.legL);
+        var e = V(mix(j.head, j.eye, 0.8)), r = Math.max(2.6, u*0.125);
+        g.beginPath(); g.arc(X(e), Y(e), r, 0, 7); g.fillStyle = skin; g.fill();
+        g.beginPath(); g.arc(X(e), Y(e), r, Math.PI*1.02, Math.PI*1.98); g.fillStyle = hair; g.fill();
+        arm(near ? j.armR : j.armL);
+        g.globalAlpha = 1;
+      }
+      // The ball's path as dots a fixed distance apart. What it has covered is brighter.
+      function dots(path, now, alpha){
+        var far = 0, last = null, r = Math.max(1.5, k*0.055);
+        g.fillStyle = light ? '#a35a00' : '#ffc34d';
+        path.forEach(function(q){
+          var p = { x: X(q), y: Y(q) };
+          if(last){ far += Math.hypot(p.x - last.x, p.y - last.y); }
+          if(!last || far >= r*3.6){ far = 0; g.globalAlpha = alpha*(now < 0 ? 1 : q.t <= now ? 1 : 0.42); g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); }
+          last = p;
+        });
+        g.globalAlpha = 1;
+      }
+      function ball(){
+        if(!S.ball.length || t > S.fade[1]) return;
+        var q = P.ballAt(S, t), r = Math.max(5, k*0.165), fade = t > S.fade[0] ? Math.max(0, (S.fade[1] - t)/(S.fade[1] - S.fade[0])) : 1;
+        g.globalAlpha = 0.35*fade; g.beginPath(); g.ellipse(X(q), base + 1.5, r*1.1, Math.max(1.6, r*0.28), 0, 0, 7); g.fillStyle = '#000000'; g.fill();
+        g.globalAlpha = fade; FlatCourt.ball(g, { x: X(q), y: Math.min(Y(q), base - r*0.8) }, r, ballPaint(), P.spinAt(S, t)); g.globalAlpha = 1;
+      }
+    }
+    return { html: html, clear: clear, start: start, click: click, stage: stage, look: go, flat: function(){ like3d = false; }, is3d: function(){ return !!in3d; },
+      lost: function(){ like3d = false; if(in3d) put2d(in3d); }, redraw: function(){ list.forEach(function(s){ if(!s.playing) go(); }); } };
+  })();
+
   /* ---------- the page ---------- */
   function renderHelp(from){
     helpTopic = helpFirst = TOPIC_FOR[from] || 'start';
+    Shows.flat();
     helpWords = '';
     drawHelp();
   }
@@ -12871,6 +13469,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   }
   function drawTopic(){
     var main = document.getElementById('helpMain'), list = allTopics(), i, t;
+    Shows.clear();
     if(helpWords.trim()) main.innerHTML = helpHits();
     else if(wideScreen.matches){
       i = Math.max(0, list.map(function(t){ return t.id; }).indexOf(helpTopic));
@@ -12881,6 +13480,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       var first = k ? [] : list.filter(function(t){ return t.id===helpFirst; }), rest = g.topics.filter(function(t){ return t.id!==helpFirst; });
       return first.map(oneLine).join('')+'<p class="help-group">'+g.title+'</p>'+rest.map(oneLine).join('');
     }).join('');
+    Shows.start(main);
     showHelpState();
     var here = helpContent.querySelector('.help-link[aria-current]'), nav = here && here.parentNode, y;
     if(nav){                                                 // in a short window the list scrolls, so keep the open topic in sight
@@ -12899,7 +13499,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
 
   /* ---------- everything open, or everything closed ---------- */
   // What the button counts: the topics on a phone, otherwise the answers on show.
-  function opened(){ return [].slice.call(helpContent.querySelectorAll(wideScreen.matches || helpWords.trim() ? 'details.fact' : '.topic')); }
+  function opened(){ return [].slice.call(helpContent.querySelectorAll(wideScreen.matches || helpWords.trim() ? 'details.fact, details.show' : '.topic')); }
   function mostlyOpen(list){ return list.filter(function(d){ return d.open; }).length*2 > list.length; }
   function showAllButton(){
     var b = document.getElementById('helpAll'), list = opened(), close = mostlyOpen(list), label = close ? 'Collapse all' : 'Expand all';
@@ -12930,7 +13530,8 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
       return html.replace(/(<[^>]+>|&\w+;)|([^<&]+)/g, function(all, tag, text){ return tag || text.replace(re, '<mark>$1</mark>'); });
     }
     var html = allTopics().map(function(t){
-      var whole = has(t.title), rows = t.facts || (t.steps || []).map(function(s){ return [s[0], s[1]]; });
+      var whole = has(t.title), rows = (t.facts || (t.steps || []).map(function(s){ return [s[0], s[1]]; })).slice();
+      (t.shows || []).forEach(function(w){ w.clips.forEach(function(c){ if(c[1] && !rows.some(function(f){ return f[0]===c[1]; })) rows.push([c[1], c[2]]); }); });
       if(t.keys) rows = [].concat.apply([], t.keys.map(function(k){ return k[1].map(function(r){ return [k[0], r[0].map(function(key){ return key==='–' ? '–' : '<kbd>'+key+'</kbd>'; }).join(' ')+' '+r[1]]; }); }));
       rows = rows.filter(function(f){ return whole || has(f.slice(0, 3).join(' ')); });
       n += rows.length;
@@ -12946,6 +13547,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   });
   helpContent.addEventListener('click', function(e){
     var b = e.target.closest('[data-topic], #helpAll'), to, open;
+    if(Shows.click(e.target)) return;
     if(!b) return;
     if(b.id==='helpAll'){ openAll(!mostlyOpen(opened())); return; }
     to = b.getAttribute('data-topic');
@@ -12957,7 +13559,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
     if(!wideScreen.matches && open){ open.open = true; open.querySelector('summary').focus({ preventScroll: true }); open.scrollIntoView({ block: 'start' }); }
     else if(!b.classList.contains('help-link')) document.getElementById('helpMain').focus({ preventScroll: true });     // the button pressed is gone
   });
-  helpContent.addEventListener('toggle', showAllButton, true);
+  helpContent.addEventListener('toggle', function(){ showAllButton(); Shows.look(); }, true);
   if(wideScreen.addEventListener) wideScreen.addEventListener('change', function(){ if(activeTab==='rules') drawHelp(); });
 
   /* ============================= HOME SCREEN ============================= */
@@ -13297,7 +13899,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
   var resizeTimer = null;
   window.addEventListener('resize', function(){
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function(){ View2D.syncBall(); }, 120);
+    resizeTimer = setTimeout(function(){ View2D.syncBall(); Shows.redraw(); }, 120);
   });
 })();
 </script>
