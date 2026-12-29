@@ -370,7 +370,6 @@
   .look-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;}
   .look-row > span{font-size:0.78rem;font-weight:700;color:var(--muted);padding-top:8px;}
   .look-set{display:flex;flex-wrap:wrap;gap:6px;}
-  .look-set > small{flex:1 0 100%;font-size:0.78rem;line-height:1.4;color:var(--muted);}
   .look-four{display:flex;gap:6px;}
   .look-dot{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--panel-2);box-shadow:0 0 0 1px var(--line);cursor:pointer;}
   .look-dot[aria-pressed="true"]{box-shadow:0 0 0 3px var(--team);}
@@ -1991,7 +1990,7 @@
   .game-do{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
   .game-do .btn{flex:1 1 130px;padding:11px 10px;font-size:0.86rem;}
   .game-dialog .game-do{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));}
-  .game-dialog .game-do .btn{padding-left:4px;padding-right:4px;}
+  .game-dialog .game-do .btn{padding-left:4px;padding-right:4px;white-space:normal;}
   .game-dialog .game-do .btn:last-child:nth-child(odd){grid-column:1 / -1;}
   .grid-wrap{position:relative;overflow-x:auto;overscroll-behavior-x:contain;margin:0 -4px;padding:0 4px 4px;}
   .grid{border-collapse:separate;border-spacing:0 5px;font-size:0.86rem;}
@@ -2587,16 +2586,6 @@ var VBEngine = (function(){
   };
   function styleOf(ctx, key){ return STYLES[ctx.style && ctx.style[key]] || STYLES.balanced; }
 
-  // A player's build, from ctx.width: -1 small, 0 medium, 1 large (left out, everyone is medium). Small players
-  // are quicker to the ball and hit it softer, large ones the other way round. It adds up to about the same, so
-  // no size is the better one, and the ratings still count for far more.
-  //   reach    for a serve, a dig or a ball off the block (rating points of Receive)
-  //   kill     full swings that score        heft   how hard their serves and swings are to pass (rating points)
-  //   power    how hard a swing looks, which never affects who wins
-  var BUILD = { reach: 9, kill: 0.055, heft: 8, power: 0.15 };
-  function widthOf(ctx, key, id){ return ctx.width ? ctx.width(key, id) : 0; }
-  function reaching(ctx, key, id){ return ctx.skill(key, id, 'receive') - BUILD.reach*widthOf(ctx, key, id); }
-
   /* ============================= SERVE ============================= */
   function serveErrorRate(serverSkill){
     var dS = skillDelta(serverSkill);
@@ -2663,7 +2652,7 @@ var VBEngine = (function(){
     var base = JOBS[countOnCourt(team.pos)].passers;
     var aim = Math.max(0, skillDelta(serverSkill)) + (hunt || 0)*2.4*Math.max(0.35, serverSkill/100);
     return weightedPick(rng, base.map(function(p){
-      var dR = skillDelta(reaching(ctx, key, team.pos[p[0]]));
+      var dR = skillDelta(ctx.skill(key, team.pos[p[0]], 'receive'));
       return [p[0], p[1]*clamp(1 - aim*dR*0.7, 0.3, hunt ? 3 : 1.8)];
     }));
   }
@@ -2713,7 +2702,7 @@ var VBEngine = (function(){
       return [p[0], p[1]*(!front ? 1 : kind==='soft' ? 3 : kind==='hard' ? 0.5 : 1)];
     }).filter(function(p){ return !blockers || blockers.indexOf(p[0]) < 0; });
     return weightedPick(rng, base.map(function(p){
-      var skill = reaching(ctx, key, team.pos[p[0]]);
+      var skill = ctx.skill(key, team.pos[p[0]], 'receive');
       return [p[0], p[1]*(hunt ? Math.max(0.3, 2 - 2*skill/100) : 0.7 + (skill/100)*0.6)];
     }));
   }
@@ -2919,10 +2908,10 @@ var VBEngine = (function(){
     var attTeam = match[attackerKey], loud = !ctx.quiet;
     var hitterIdx = rng()<0.5 ? 1 : 3;
     var hitterName = ctx.name(attackerKey, attTeam.pos[hitterIdx]);
-    var hitterSkill = ctx.skill(attackerKey, attTeam.pos[hitterIdx], 'attack'), wide = widthOf(ctx, attackerKey, attTeam.pos[hitterIdx]);
-    if(loud) events.push({ text:'💥 '+hitterName+' pounces on the '+label+'!', actor:{team:attackerKey, idx:hitterIdx}, act:'attack', attackType:'hard', ctx:'freeball', power: clamp(hitterSkill/100 + BUILD.power*wide + rng()*0.2 - 0.1, 0, 1), blockers: [],
+    var hitterSkill = ctx.skill(attackerKey, attTeam.pos[hitterIdx], 'attack');
+    if(loud) events.push({ text:'💥 '+hitterName+' pounces on the '+label+'!', actor:{team:attackerKey, idx:hitterIdx}, act:'attack', attackType:'hard', ctx:'freeball', power: clamp(hitterSkill/100 + rng()*0.2 - 0.1, 0, 1), blockers: [],
       ball:[{ at:'hand', team:attackerKey, idx:hitterIdx, h:'attack' }] });
-    var probs = attackOutcomeChances(hitterSkill, 0.20 + BUILD.kill*wide, 'hard', 'perfect', countOnCourt(match[otherKey].pos), countOnCourt(attTeam.pos));
+    var probs = attackOutcomeChances(hitterSkill, 0.20, 'hard', 'perfect', countOnCourt(match[otherKey].pos), countOnCourt(attTeam.pos));
     if(rng() < probs.kill + probs.block){
       if(loud) events.push({ text:'🔥 KILL! Point '+ctx.teamName(attackerKey)+'.', cls:'win', actor:{team:attackerKey, idx:hitterIdx}, result:'kill', attackType:'hard',
         ball:[{ at:'floor', team:otherKey, area:'mid', by:attackerKey, from:hitterIdx }] });
@@ -2954,7 +2943,6 @@ var VBEngine = (function(){
     function nm(key, idx){ return ctx.name(key, match[key].pos[idx]); }
     function sk(key, idx, s){ return ctx.skill(key, match[key].pos[idx], s); }
     function both(key, idx){ return { attack: sk(key, idx, 'attack'), receive: sk(key, idx, 'receive') }; }
-    function width(key, idx){ return widthOf(ctx, key, match[key].pos[idx]); }
     function tn(key){ return ctx.teamName(key); }
     function hand(key, idx, h){ return { at:'hand', team:key, idx:idx, h:h }; }
     var size = { us: countOnCourt(match.us.pos), them: countOnCourt(match.them.pos) };
@@ -2965,7 +2953,7 @@ var VBEngine = (function(){
     if(loud) events.push({ text:'🏐 '+serverName+' serves.', actor:{team:servingKey, idx:0}, act:'serve', serveType:pickServeType(rng, serverSkill), ball:[hand(servingKey, 0, 'serve')] });
 
     var receiverIdx = weightedServeReceiverIdx(rng, ctx, recvKey, recvTeam, serverSkill, way[servingKey].hunt);
-    var receiverSkill = reaching(ctx, recvKey, recvTeam.pos[receiverIdx]);
+    var receiverSkill = sk(recvKey, receiverIdx, 'receive');
     var serveChances = serveOutcomeChances(serverSkill, receiverSkill, size[recvKey], way[servingKey]);
 
     var r = rng();
@@ -2989,7 +2977,7 @@ var VBEngine = (function(){
     }
 
     var receiverName = nm(recvKey, receiverIdx);
-    var recvQuality = rollReceiveQuality(rng, receiverSkill, serverSkill + way[servingKey].push + BUILD.heft*width(servingKey, 0));
+    var recvQuality = rollReceiveQuality(rng, receiverSkill, serverSkill + way[servingKey].push);
 
     if(recvQuality==='shank'){
       if(loud) events.push({ text:'💢 '+receiverName+' can\'t handle the serve — shanks it! Point '+tn(servingKey)+'.', cls:'win',
@@ -3029,7 +3017,7 @@ var VBEngine = (function(){
       var attTeam = match[attackingKey];
       var dumpChance = passQuality==='perfect' ? 0.08 : passQuality==='poor' ? 0.02 : 0.05;
       var isDump = rng() < dumpChance;
-      var hitterIdx, hitterName, hitterSkill, typeKey, qualityKey = 'good', wall, wide = 0;       // `wide` only counts on a full swing
+      var hitterIdx, hitterName, hitterSkill, typeKey, qualityKey = 'good', wall;
       var setterIdx = pickSetterIdx(rng, attTeam, lastContact.team===attackingKey ? lastContact.idx : null);
       var saver = JOBS[size[attackingKey]].saver;
 
@@ -3092,7 +3080,6 @@ var VBEngine = (function(){
         hitterName = nm(attackingKey, hitterIdx);
         hitterSkill = sk(attackingKey, hitterIdx, 'attack');
         typeKey = pickAttackType(rng, way[attackingKey]);
-        wide = typeKey==='hard' ? width(attackingKey, hitterIdx) : 0;
         wall = pickBlockers(rng, hitterIdx, match[defendingKey], typeKey, qualityKey);
         var backRow = hitterIdx===5 || hitterIdx===0;
         var actionText = typeKey==='tip' ? '🤏 '+hitterName+' tips it over softly.'
@@ -3100,12 +3087,12 @@ var VBEngine = (function(){
           : backRow ? '💥 '+hitterName+' attacks from the back row!'
           : '💥 '+hitterName+' attacks!';
         if(loud) events.push({ text:actionText, actor:{team:attackingKey, idx:hitterIdx}, act:(typeKey==='hard' ? 'attack' : typeKey), attackType:typeKey, setQuality:qualityKey,
-          power: clamp(hitterSkill/100 + BUILD.power*wide + rng()*0.2 - 0.1, 0, 1), blockers: wall.who,
+          power: clamp(hitterSkill/100 + rng()*0.2 - 0.1, 0, 1), blockers: wall.who,
           ball:[hand(attackingKey, hitterIdx, 'attack')] });
       }
       lastContact = { team:attackingKey, idx:hitterIdx };
 
-      var probs = attackOutcomeChances(hitterSkill, passBonus + BUILD.kill*wide, typeKey, qualityKey, size[defendingKey], size[attackingKey], wall.extra, way[attackingKey]);
+      var probs = attackOutcomeChances(hitterSkill, passBonus, typeKey, qualityKey, size[defendingKey], size[attackingKey], wall.extra, way[attackingKey]);
       var out = rng();
 
       if(out < probs.kill){
@@ -3159,7 +3146,7 @@ var VBEngine = (function(){
         // in a row by one player). See pickSetterIdx for teams of four.
         var scramblerIdx = weightedPick(rng, JOBS[size[attackingKey]].cover);
         var scramblerName = nm(attackingKey, scramblerIdx);
-        var scrambleQ = rollReceiveQuality(rng, reaching(ctx, attackingKey, match[attackingKey].pos[scramblerIdx]), 50);
+        var scrambleQ = rollReceiveQuality(rng, sk(attackingKey, scramblerIdx, 'receive'), 50);
         if(scrambleQ==='shank'){
           if(loud) events.push({ text:'💢 '+scramblerName+' can\'t corral it — point '+tn(defendingKey)+'.', cls:'win',
             actor:{team:attackingKey, idx:scramblerIdx}, act:'pass', ctx:'cover', quality:'shank',
@@ -3181,7 +3168,7 @@ var VBEngine = (function(){
         var drive = typeKey==='hard' ? 'hard' : 'soft';
         var digIdx = weightedDigIdx(rng, ctx, defendingKey, match[defendingKey], drive, wall.who, way[attackingKey].hunt);
         var digName = nm(defendingKey, digIdx);
-        var digQ = rollReceiveQuality(rng, reaching(ctx, defendingKey, match[defendingKey].pos[digIdx]) + way[defendingKey].dig, drive==='hard' ? hitterSkill + BUILD.heft*wide : 40, drive);
+        var digQ = rollReceiveQuality(rng, sk(defendingKey, digIdx, 'receive') + way[defendingKey].dig, drive==='hard' ? hitterSkill : 40, drive);
         var digHands = hand(defendingKey, digIdx, 'pass');
         var digActor = { team:defendingKey, idx:digIdx };
         if(digQ==='shank'){
@@ -3330,7 +3317,6 @@ var VBEngine = (function(){
   return {
     LIMITS: LIMITS,
     STYLES: STYLES,
-    BUILD: BUILD,
     settingSkill: settingSkill,
     blockingSkill: blockingSkill,
     ROLE_LABELS: ROLE_LABELS,
@@ -3575,7 +3561,7 @@ var VBTools = (function(E){
   // called better when that's all but certain (`sure`): players with the same ratings are
   // interchangeable, and orders that differ in name only are never compared.
   // `o`: ids (starters, then the right, left and single-line benches, in order),
-  // right, left, serve (how many of each), mode, skills { id: {serve, attack, receive, width} },
+  // right, left, serve (how many of each), mode, skills { id: {serve, attack, receive} },
   // target, by (the lead it takes to win a set), locks (ids that stay where they are), style, seed, and who
   // to play: oppCount and oppSkill (0-100) for the computer, or opp { pos, queues, skills } for a real team.
   // `goal` is 'win', or 'time' to give the most court time to whoever has had the least: `sat` says how
@@ -3598,7 +3584,7 @@ var VBTools = (function(E){
     }
     function theirSkills(){ return o.opp ? o.opp.skills : E.buildOpponentSkills(rng, o.oppSkill, labels); }     // the computer's vary a little every time
     var ctx = { quiet: true, rng: rng, style: o.style, name: function(){ return ''; }, teamName: function(){ return ''; },
-      skill: function(team, id, name){ return team==='us' ? o.skills[id][name] : themSkills[id][name]; }, width: function(team, id){ return (team==='us' ? o.skills : themSkills)[id].width || 0; } };
+      skill: function(team, id, name){ return team==='us' ? o.skills[id][name] : themSkills[id][name]; } };
 
     // An order is a list of players, one per place: the court first, then the benches.
     function lineupOf(order){
@@ -3610,9 +3596,9 @@ var VBTools = (function(E){
     var shape = lineupOf(places.map(function(i){ return 'n' + i; })), turns = E.buildRotationStates(shape.pos, shape.queues).map(function(st){ return st.positions.map(function(p){ return p==null ? null : +p.slice(1); }); });
     var theirTurns = E.buildRotationStates(opp.starters, opp.queues);
 
-    // Players who'd be the same to swap: the same ratings and build, and for a goal about time, the same time so far.
+    // Players who'd be the same to swap: the same ratings, and for a goal about time, the same time so far.
     var kinds = {}, kindOf = {};
-    o.ids.forEach(function(id){ var s = o.skills[id], k = [s.serve, s.attack, s.receive, s.width || 0, goal==='time' ? Math.round((o.sat[id] || 0)*100) : ''].join(); kindOf[id] = kinds[k] = kinds[k]===undefined ? Object.keys(kinds).length : kinds[k]; });
+    o.ids.forEach(function(id){ var s = o.skills[id], k = [s.serve, s.attack, s.receive, goal==='time' ? Math.round((o.sat[id] || 0)*100) : ''].join(); kindOf[id] = kinds[k] = kinds[k]===undefined ? Object.keys(kinds).length : kinds[k]; });
     function keyOf(order){ return order.map(function(id){ return kindOf[id]; }).join(); }
     var held = places.map(function(i){ return (o.locks || []).indexOf(o.ids[i]) >= 0; }), free = o.ids.filter(function(id, i){ return !held[i]; });
     var settled = !free.some(function(id){ return kindOf[id]!==kindOf[free[0]]; });
@@ -4048,7 +4034,7 @@ var VBTools = (function(E){
   function winChance(a, b, sets){
     var rng = steady(11), skills = {}, won = 0;
     a.concat(b).forEach(function(p){ skills[p.id] = p; });
-    var ctx = { quiet: true, rng: rng, name: function(){ return ''; }, teamName: function(){ return ''; }, skill: function(team, id, k){ return skills[id][k]; }, width: function(team, id){ return skills[id].width || 0; } };
+    var ctx = { quiet: true, rng: rng, name: function(){ return ''; }, teamName: function(){ return ''; }, skill: function(team, id, k){ return skills[id][k]; } };
     function side(list){
       var ids = mix(list, rng).map(function(p){ return p.id; }).slice(0, E.LIMITS.maxPlayers), pos = [null,null,null,null,null,null], spots = E.spotsFor(ids.length), q = E.copyQueues(null);
       spots.forEach(function(s, i){ pos[s] = ids[i]; });
@@ -5734,7 +5720,6 @@ var VBPlay = (function(G, B){
   /* ============================= PLANNING ============================= */
   // o: { teams, serving, events, winner, next (teams and server after the point,
   //      or null when the set is over), carry (where everyone was), traits(team,id), rand }
-  // Traits: s (height), left (handed), jump (metres), pace (how fast they run) and heft (how hard they serve), 1 being usual.
   function plan(o){
     var rand = o.rand || Math.random;
     function rr(a, b){ return a + (b - a)*rand(); }
@@ -5750,7 +5735,7 @@ var VBPlay = (function(G, B){
         var tr = o.traits(team, id), c = o.carry && o.carry[id], home;
         if(idx >= 0){ var f = place(team, team===o.serving ? 'base' : 'receive', idx); home = idx===0 && team===o.serving ? [2.4,9.75] : f; home = [home[0]*s, home[1]*s]; }
         else { var b = G.benchSpot(team, zone, i); home = [b.x, b.z]; }
-        var p = { id: id, team: team, idx: idx, s: tr.s, left: tr.left, jump: tr.jump, pace: tr.pace || 1, heft: tr.heft || 1, sign: s, moves: [], jumps: [], clips: [], turns: [], moods: [], slides: [], plants: [], grabs: [],
+        var p = { id: id, team: team, idx: idx, s: tr.s, left: tr.left, jump: tr.jump, sign: s, moves: [], jumps: [], clips: [], turns: [], moods: [], slides: [], plants: [], grabs: [],
           x0: c ? c.x : home[0], z0: c ? c.z : home[1], yaw0: c ? c.yaw : idx >= 0 ? G.baseYaw(team) : turnTo(home[0] > 0 ? -1 : 1, 0), feet0: c ? c.feet : null, seed: rand()*6.283 };
         p.moods.push({ t: -1, k: idx >= 0 ? 'relaxed' : 'bench' });
         // still walking when the last rally ended: keep that momentum
@@ -5766,7 +5751,7 @@ var VBPlay = (function(G, B){
 
     /* ---- moving people ---- */
     function where(p, t){ return trackAt(p, t); }
-    function need(p, d){ return (0.24 + d/4.3)/p.pace; }     // seconds to cover d metres from a standing start
+    function need(d){ return 0.24 + d/4.3; }                 // seconds to cover d metres from a standing start
     // Sends a player to world (x, z), leaving at t0 and arriving by t1 (or as soon as natural).
     function go(p, t0, x, z, q){
       q = q || {};
@@ -5774,7 +5759,7 @@ var VBPlay = (function(G, B){
       p.moves = p.moves.filter(function(m){ return m.t0 < t0 - 1e-6; });
       var last = p.moves[p.moves.length-1];
       if(last && last.t1 > t0) last.cut = t0;
-      var d = hyp(x - c.x, z - c.z), natural = need(p, d)*(q.pace || 1.15), t1 = t0 + natural;
+      var d = hyp(x - c.x, z - c.z), natural = need(d)*(q.pace || 1.15), t1 = t0 + natural;
       if(q.by != null) t1 = q.exact ? q.by : Math.max(t0 + 0.06, Math.min(q.by, t1));
       p.moves.push({ t0: t0, t1: t1, x0: c.x, z0: c.z, vx0: c.vx, vz0: c.vz, x1: x, z1: z, vx1: q.vx || 0, vz1: q.vz || 0, air: q.air });
       return t1;
@@ -5815,15 +5800,14 @@ var VBPlay = (function(G, B){
       return { x: x + f[0]*c + f[2]*s, y: f[1], z: z - f[0]*s + f[2]*c };
     }
     // How far this player can get between two moments.
-    function reach(p, t0, t1){ return Math.max(0.12, ((t1 - t0)*p.pace - 0.24)*4.3); }
+    function reach(t0, t1){ return Math.max(0.12, (t1 - t0 - 0.24)*4.3); }
+    function force(ev){ return ev.power == null ? 0.5 : ev.power; }      // how hard a swing is, 0 to 1
     // The spot itself, or as close to it as they can get in time.
     function within(p, t0, t1, x, z){
-      var w = where(p, t0), d = hyp(x - w.x, z - w.z), m = reach(p, t0, t1);
+      var w = where(p, t0), d = hyp(x - w.x, z - w.z), m = reach(t0, t1);
       return d <= m ? { x: x, z: z } : { x: w.x + (x - w.x)*m/d, z: w.z + (z - w.z)*m/d };
     }
 
-    // How hard a swing is, 0 to 1. The topspin that comes with a hard one is what lets it go fast and still drop in.
-    function force(ev){ return ev.power == null ? 0.5 : ev.power; }
     function fx(t, kind, pos, power){ S.fx.push({ t: t, kind: kind, x: pos.x, y: pos.y, z: pos.z, power: power == null ? 1 : power }); }
     function add(f){ S.ball.push(f); return f; }
     function contact(t, p, kind, pos, ev){ S.contacts.push({ t: t, id: p.id, team: p.team, idx: p.idx, kind: kind, pos: pos, ev: ev, attack: E[ev].attackType }); }
@@ -5899,7 +5883,7 @@ var VBPlay = (function(G, B){
     mark[0] = tServe;
     busy[server.id] = (jumpServe ? j.t1 : tServe) + 0.25;
     server.fixed[1] = tServe;
-    var SERVE = { jump: { speed: rr(19.5,23)*server.heft, g: 15, k: 0.18, spin: 34 }, jumpFloat: { speed: rr(15,17.5)*server.heft, k: 0.22, wob: 0.10, spin: 1 }, float: { speed: rr(12.8,15)*server.heft, k: 0.22, wob: 0.12, spin: 1 }, underhand: { apex: rr(4.6,5.6), k: 0.08, spin: 5 } }[type];
+    var SERVE = { jump: { speed: rr(19.5,23), g: 15, k: 0.18, spin: 34 }, jumpFloat: { speed: rr(15,17.5), k: 0.22, wob: 0.10, spin: 1 }, float: { speed: rr(12.8,15), k: 0.22, wob: 0.12, spin: 1 }, underhand: { apex: rr(4.6,5.6), k: 0.08, spin: 5 } }[type];
 
     var cur = { t: tServe, pos: serveBall, p: server, kind: 'serve', ev: tr }, end = null;
     // The server runs in to defend.
@@ -5953,7 +5937,7 @@ var VBPlay = (function(G, B){
           if(fromBlock){ x = c.pos.x + rr(-0.9,0.9); z = s*rr(1.5,2.9); }                                        // comes straight back
           if(ctx==='scramble' || ctx==='send'){ x = lerp(c.pos.x, w.x, 0.45) + rr(-0.5,0.5); z = s*clamp(lerp(s*c.pos.z, s*w.z, 0.5), 1.8, 6.5); }
           x = clamp(x, -4.6, 4.6); z = s*clamp(s*z, 1.3, 8.7);
-          var opt = c.kind==='serve' ? SERVE : hard ? { speed: rr(17,20) + 7*force(c.ev), g: 8 + 10*force(c.ev), spin: 40 } : soft ? (c.ev.attackType==='roll' ? { speed: rr(9.5,11.5), g: 13, spin: 22 } : { apex: c.pos.y + rr(0.25,0.6), spin: 4 })
+          var opt = c.kind==='serve' ? SERVE : hard ? { speed: rr(17,20) + 7*force(c.ev), g: 13, spin: 40 } : soft ? (c.ev.attackType==='roll' ? { speed: rr(9.5,11.5), g: 13, spin: 22 } : { apex: c.pos.y + rr(0.25,0.6), spin: 4 })
             : fromBlock ? { apex: Math.max(c.pos.y + rr(0.15,0.7), 3.0), spin: 12 } : ctx==='freeball' ? { apex: rr(4.8,5.8), spin: 5 } : { apex: rr(3.8,5.0), spin: 6 };
           if((hard || soft) && opt.speed) opt.over = blockTop(c, x, z);
           if(soft && opt.apex) opt.apex = Math.max(opt.apex, blockTop(c, x, z) + 0.25);
@@ -5963,7 +5947,7 @@ var VBPlay = (function(G, B){
             if(Math.abs(G.shortestAngle(G.baseYaw(team), yaw)) > 1.1) yaw = G.baseYaw(team) + (G.shortestAngle(G.baseYaw(team), yaw) > 0 ? 1.1 : -1.1);
             ball = touch(p, name, x, z, yaw, 0);
             f = plotFlight(c.pos, ball, c.t, opt);
-            mx = reach(p, go0, f.t1 - (hard ? 0.02 : 0.10)); dd = hyp(x - w.x, z - w.z);
+            mx = reach(go0, f.t1 - (hard ? 0.02 : 0.10)); dd = hyp(x - w.x, z - w.z);
             if(dd <= mx || tries > 6) break;
             x = w.x + (x - w.x)*mx/dd*0.97; z = w.z + (z - w.z)*mx/dd*0.97;
           }
@@ -6020,7 +6004,7 @@ var VBPlay = (function(G, B){
       var f = plotFlight(c.pos, ball, c.t, { apex: Math.max(apex, ball.y + 0.35), spin: q==='poor' ? 9 : 3 });
       // everyone needs time for a run-up: hang the set a little longer if they're far off
       var j0 = f.t1 - upT, tx = cx + s*0.02, tz = cz + s*0.42, startX = (lx + (Math.abs(lx) > 1.5 ? Math.sign(lx)*0.75 : 0))*s, startZ = (lz + (back ? 2.6 : 2.7))*s;
-      var free0 = Math.max(c.t + 0.05, busy[p.id]), w = where(p, free0), dRun = hyp(tx - w.x, tz - w.z), want = need(p, dRun)*0.95;
+      var free0 = Math.max(c.t + 0.05, busy[p.id]), w = where(p, free0), dRun = hyp(tx - w.x, tz - w.z), want = need(dRun)*0.95;
       if(j0 - free0 < want){ f = plotFlight(c.pos, ball, c.t, { time: f.T + (want - (j0 - free0)), spin: 4 }); j0 = f.t1 - upT; }
       var toucher = after && after.tg.h==='block' && after.tg.team !== team ? at(after.tg.team, after.tg.idx) : null;
       if(toucher && busy[toucher.id] + 0.62 > f.t1){ f = plotFlight(c.pos, ball, c.t, { time: busy[toucher.id] + 0.62 - c.t, spin: 4 }); j0 = f.t1 - upT; }
@@ -6100,7 +6084,7 @@ var VBPlay = (function(G, B){
     function landing(c, nx){
       var tg = nx.tg, ev = nx.ev, team = tg.team, s = G.sideSign(team), L = c.lane != null ? -c.lane : c.pos.x*s, t = c.t, p, f, hard = ev.attackType==='hard' || (c.kind==='spike' && c.ev.attackType==='hard');
       function W(a, b, y){ return { x: a*s, y: y == null ? R : y, z: b*s }; }
-      function hit(){ return hard ? { speed: rr(18,21) + 7*force(c.ev), g: 8 + 10*force(c.ev), spin: 42 } : c.kind==='serve' ? SERVE : c.ev.attackType==='roll' ? { speed: rr(9.5,11), g: 13, spin: 22 } : { apex: c.pos.y + rr(0.2,0.5), spin: 5 }; }
+      function hit(){ return hard ? { speed: rr(18,21) + 7*force(c.ev), g: 13, spin: 42 } : c.kind==='serve' ? SERVE : c.ev.attackType==='roll' ? { speed: rr(9.5,11), g: 13, spin: 22 } : { apex: c.pos.y + rr(0.2,0.5), spin: 5 }; }
       var chase = [], bounceV = null;
       switch(tg.at){
         case 'floor': {
@@ -6177,7 +6161,7 @@ var VBPlay = (function(G, B){
       chase.forEach(function(q, k){
         var g0 = Math.max(c.t + (hard ? 0.02 : 0.24), busy[q.id]), w = where(q, g0), dx = p.x - w.x, dz = p.z - w.z, D2 = hyp(dx, dz), time = f.t1 - g0;
         if(time < 0.12 || D2 < 0.2) return;
-        var can = Math.min(D2 - 0.75, reach(q, g0, f.t1)*0.92), u = Math.max(0, can)/D2, tx = w.x + dx*u, tz = w.z + dz*u;
+        var can = Math.min(D2 - 0.75, reach(g0, f.t1)*0.92), u = Math.max(0, can)/D2, tx = w.x + dx*u, tz = w.z + dz*u;
         if(Math.abs(tz) < 0.55 || tz*w.z < 0) tz = Math.sign(w.z)*0.6;
         var gapLeft = hyp(p.x - tx, p.z - tz), yw = turnTo(dx, dz);
         go(q, g0, tx, tz, { by: f.t1 });
@@ -6820,8 +6804,7 @@ var VBHelp = { groups: [
     ] },
     { id: 'teams', icon: '👥', title: 'Players and teams', lead: 'Each team keeps its own players, colour, lineups and results.', facts: [
       ['Skills', 'Serve, attack and receive, from 0 to 100. 50 is average.', 'The Simulation, the lineup finder and pick-up teams use them. Serve decides aces, misses and the kind of serve. Attack decides kills and hitting errors. Receive decides passes and digs. Setting is mostly Receive, and blocking mostly Attack.'],
-      ['Looks', 'Tap a face to change it.', 'Everyone starts with the same gender-neutral look. You can choose girl or guy, skin, hair, height, width and hitting hand.'],
-      ['Width', 'Small, medium or large, under a player’s face.', 'The one part of a look that changes how someone plays. Small players are quicker to the ball and hit it softer. Large ones hit harder and are slower to get there. It comes out about even, and skills still count for more.'],
+      ['Looks', 'Tap a face to change it.', 'Everyone starts with the same gender-neutral look. You can choose girl or guy, skin, hair, height, width and hitting hand. It only changes how players look, not how they play.'],
       ['Names and numbers', 'Tap the team’s name to change it, or a face to change a player’s.', 'The shirt number is there too. Without one, players are numbered by their place on the roster.'],
       ['Team colour', 'Your team wears it, and so does the app while that team is open.'],
       ['Second team', 'Optional. The tabs at the top switch between teams.', 'Every team has its own colour, players, lineups and results. Two teams can play each other in the Simulation.'],
@@ -8077,7 +8060,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBCheck;
       row('Hair', 'hair', HAIR_STYLES.map(function(h){ return opt('hair', h[0], h[1], look.hair===h[0]); }))+
       row('Colour', 'tint', fours(HAIR_TINTS.map(function(t, i){ return opt('tint', i, t[1], look.tint===i, t[0]); })))+
       row('Height', 'tall', HEIGHTS.map(function(t, i){ return opt('tall', i, t, look.tall===i); }))+
-      row('Width', 'wide', WIDTHS.map(function(t, i){ return opt('wide', i, t, look.wide===i); }).concat('<small>Small is quicker to the ball, large hits harder.</small>'))+
+      row('Width', 'wide', WIDTHS.map(function(t, i){ return opt('wide', i, t, look.wide===i); }))+
       row('Hits with', 'left', [opt('left', 0, 'Right', !look.left), opt('left', 1, 'Left', look.left)])+
       seasonLine(p.id)+
     '</div>';
@@ -9273,8 +9256,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBCheck;
   }
 
   // With fatigue on, a tired player's ratings are a little lower than on paper.
-  function widthOf(key, id){ return lookFor(key, id).wide - 1; }              // -1 small, 0 medium, 1 large
-  var engineCtx = { rng: Math.random, name: posName, teamName: teamDisplayName, width: widthOf, get style(){ return sim ? sim.style : null; }, skill: function(key, id, skillName){
+  var engineCtx = { rng: Math.random, name: posName, teamName: teamDisplayName, get style(){ return sim ? sim.style : null; }, skill: function(key, id, skillName){
     var v = skillFor(key, id, skillName);
     return sim && sim.legs ? Math.max(0, v - Tools.tired(sim.legs, key, id)) : v;
   } };
@@ -9354,7 +9336,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBCheck;
   // better attackers jump higher. Small players run faster, and large ones serve harder.
   function traitsFor(team, id){
     var look = lookFor(team, id), h = hashOf(posName(team, id));
-    return { s: [0.955, 1, 1.05][look.tall], left: look.left, jump: 0.38 + 0.0026*skillFor(team, id, 'attack') + ((h >>> 5) % 10)/125, pace: [1.12, 1, 0.92][look.wide], heft: [0.95, 1, 1.06][look.wide] };
+    return { s: [0.955, 1, 1.05][look.tall], left: look.left, jump: 0.38 + 0.0026*skillFor(team, id, 'attack') + ((h >>> 5) % 10)/125 };
   }
 
   // Who was where at the start of a rally.
@@ -12599,7 +12581,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBCheck;
     var d = getLineupData();
     return JSON.stringify([state.teamId, state.winBy, state.simTo, state.myStyle, state.theirStyle, state.subMode, state.assignments, state.subOrder,
       finderRival() ? teamsVersion + finderRival().team : [state.opponentCount, state.opponentSkill],
-      d.attendees.slice().sort().map(function(id){ return [id, getPlayerSkill(id, 'serve'), getPlayerSkill(id, 'attack'), getPlayerSkill(id, 'receive'), widthOf('us', id)]; })]);
+      d.attendees.slice().sort().map(function(id){ return [id, getPlayerSkill(id, 'serve'), getPlayerSkill(id, 'attack'), getPlayerSkill(id, 'receive')]; })]);
   }
   function bestKey(){ return playKey() + JSON.stringify([state.locks, fairGoal() ? bestGoal : 'win']); }
   // Your other team, if that's who the Simulation is set to play and it can field a side.
@@ -12608,8 +12590,8 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBCheck;
   // The lineup on the court and who it's up against, as plain values a worker can take.
   function searchFor(){
     var d = getLineupData(), rival = finderRival(), skills = {}, theirs = {}, ids = lineupOrder(lineupLayout());
-    ids.forEach(function(id){ skills[id] = { serve: getPlayerSkill(id, 'serve'), attack: getPlayerSkill(id, 'attack'), receive: getPlayerSkill(id, 'receive'), width: widthOf('us', id) }; });
-    if(rival) Object.keys(rival.people).forEach(function(id){ var p = rival.people[id]; theirs[id] = Object.assign({ width: p.look ? p.look.wide - 1 : 0 }, p.skills); });
+    ids.forEach(function(id){ skills[id] = { serve: getPlayerSkill(id, 'serve'), attack: getPlayerSkill(id, 'attack'), receive: getPlayerSkill(id, 'receive') }; });
+    if(rival) Object.keys(rival.people).forEach(function(id){ theirs[id] = rival.people[id].skills; });
     return { ids: ids, right: d.queues.right.length, left: d.queues.left.length, serve: d.queues.serve.length, mode: state.subMode, skills: skills,
       target: state.simTo, by: state.winBy, style: { us: styleNow(state.myStyle), them: styleNow(state.theirStyle) }, oppCount: state.opponentCount, oppSkill: state.opponentSkill*10,
       opp: rival ? { pos: rival.pos, queues: theirQueues(rival), skills: theirs } : null };
@@ -15154,7 +15136,7 @@ if(typeof module!=='undefined' && module.exports) module.exports = VBCheck;
   function savePickup(){ if(!apartFromMine()) keep(PICKUP_KEY, JSON.stringify(Object.assign({}, pickup(), { seen: [] }))); }
   function ratingsOf(p){
     var r = p.from && findPlayer(p.from);
-    return r ? { id: p.id, serve: getPlayerSkill(r.id, 'serve'), attack: getPlayerSkill(r.id, 'attack'), receive: getPlayerSkill(r.id, 'receive'), width: widthOf('us', r.id) } : { id: p.id, serve: p.level, attack: p.level, receive: p.level };
+    return r ? { id: p.id, serve: getPlayerSkill(r.id, 'serve'), attack: getPlayerSkill(r.id, 'attack'), receive: getPlayerSkill(r.id, 'receive') } : { id: p.id, serve: p.level, attack: p.level, receive: p.level };
   }
   function pickName(id){ var p = pickup().people.filter(function(x){ return x.id===id; })[0]; return p ? p.name : '?'; }
   function pickTeam(k){ var c = Tools.COLOURS.filter(function(x){ return x[0]===PICK_COLOURS[k]; })[0]; return c[1]; }

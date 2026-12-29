@@ -202,9 +202,10 @@ Other things push those numbers around:
 - **The block.** One or two players go up. Two stop more attacks, and a poor set gives them time to get there.
 - **Fewer defenders** leave more floor open, so serves and attacks land more often against teams of four and five.
 - **The serve.** A strong one also makes for a rougher pass.
-- **Width.** A small player gets to more balls and a large one hits harder (`BUILD`). It's set to come out about even.
 - **How a team plays.** `STYLES` has five ways: balanced, aggressive, safe, defensive, and aimed at weak passers. Each has its price, so between even teams none of them wins much more than another.
 - **Tiredness**, if it's switched on. `tire` in `VBTools` adds up what everyone does, the bench and the breaks bring it down, and it takes at most 15 points off a rating.
+
+Looks never count. Height, width and the rest only change the drawing, and the three ratings do the playing.
 
 With average players on both sides, a rally has between four and five touches and the serving team wins about half of them.
 
@@ -313,7 +314,7 @@ What keeps it honest:
 
 - **The same dice.** Every lineup plays the same sets: the same serve first, the same opponents, the same random numbers. Luck cancels out, and the same question always gets the same answer.
 - **Only sure things.** A lineup is only called better if it wins at least 1.5 more sets in 100, and its lead in points is at least 2.6 standard errors clear of chance.
-- **No false choices.** Players with the same ratings and width count as one and the same, so swapping them is never a suggestion.
+- **No false choices.** Players with the same ratings count as one and the same, so swapping them is never a suggestion.
 
 `locks` are players who stay where they are. The other goal, `'time'`, gives the most court time to whoever has had the least in your live matches. The reasons on screen come from adding up what both lineups expect: who serves, who passes, who hits at the net and who sets.
 
@@ -412,7 +413,7 @@ The checks are in `VBCheck`, except the last line of the list, which is under `S
 | --- | --- |
 | A limit, such as players on a roster | `LIMITS` in `VBEngine` |
 | The odds in a rally | The `...Chances` functions and `..._MODS` tables in `VBEngine` |
-| What a playing style, a player's width or tiredness does | `STYLES` and `BUILD` in `VBEngine`, `TIRE` in `VBTools` |
+| What a playing style or tiredness does | `STYLES` in `VBEngine`, `TIRE` in `VBTools` |
 | How subs rotate | `ZONE_IDX` and `stepRotationDetailed` in `VBEngine` |
 | Where players stand | `formation` in `VBPlay` |
 | How a movement looks | `CLIPS` in `VBBody` |
