@@ -142,7 +142,7 @@
 
   /* ---------- bottom nav (floating) ---------- */
   nav.tabs{
-    position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    position:fixed;left:14px;right:14px;bottom:calc(6px + env(safe-area-inset-bottom,0px)/2);
     max-width:560px;margin:0 auto;z-index:30;
     display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);
     border-radius:16px;padding:5px;
@@ -162,7 +162,7 @@
   }
   nav.tabs button.active{background:rgba(var(--team-rgb),0.15);color:var(--team-text);}
 
-  main{padding:16px;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));}
+  main{padding:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px)/2);}
   section.tab-panel{display:none;}
   section.tab-panel:focus{outline:none;}   /* only focused by script, when a page opens */
   section.tab-panel.active{display:block;animation:fadein 0.18s ease;}
@@ -505,18 +505,11 @@
   .replacement-title{font-size:0.82rem;font-weight:600;color:var(--ink);margin-bottom:8px;}
   .replacement-select{flex:1;min-width:0;}
 
-  /* ---------- rules page ---------- */
   .file-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
-
-  .rules-list{
-    margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px;
-    font-size:0.86rem;line-height:1.5;color:var(--ink);
-  }
-  .rules-list strong{color:var(--team-text);font-weight:700;}
 
   /* ---------- toast ---------- */
   #toast{
-    position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);
+    position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px)/2);transform:translateX(-50%) translateY(20px);
     background:var(--panel-3);border:1px solid var(--line);color:var(--ink);
     padding:10px 18px;border-radius:999px;font-size:0.82rem;font-weight:600;
     opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:50;
@@ -978,10 +971,6 @@
     .sheet-rotation-card .mini-cell{min-height:50px;}
     .sheet-next{font-size:0.8rem;}
 
-    /* Help: newspaper columns, so short and long cards pack together */
-    #panel-rules.active{display:block;columns:2;column-gap:var(--gap);}
-    #panel-rules > .card{break-inside:avoid;margin-bottom:var(--gap);}
-
     @media (min-width:1240px){
       #panel-lineup.active{grid-template-columns:minmax(250px,290px) minmax(0,1fr) minmax(290px,350px);}
       .lineup-positions{grid-column:3;grid-row:1;}
@@ -990,7 +979,6 @@
       .lu-order-row:has(> :nth-child(9)){grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:row;}
       #coachContent{grid-template-columns:repeat(4,minmax(0,1fr));}
       #coachContent[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr));}
-      #panel-rules.active{columns:3;}
     }
 
     /* Mouse and trackpad only: show what reacts to a click or a drag */
@@ -1593,8 +1581,8 @@
   @media screen and (max-width:899.98px){
     .clean.sim-on[data-page="match"] header.appbar{display:none;}
     .clean.sim-on[data-page="match"] main{padding-top:10px;}
-    .clean[data-page="match"] .sim-court.above, .clean[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 338px));}
-    .clean.sim-on[data-page="match"] .sim-court.above, .clean.sim-on[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 318px));}
+    .clean[data-page="match"] .sim-court.above, .clean[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 322px - env(safe-area-inset-bottom,0px)/4));}
+    .clean.sim-on[data-page="match"] .sim-court.above, .clean.sim-on[data-page="match"] .court3d-box:not(.full) .court3d-canvas{height:max(300px, calc(100dvh - 302px - env(safe-area-inset-bottom,0px)/4));}
     .clean[data-page="match"] .score-side{padding:6px 10px;}
   }
   @media screen and (min-width:900px){
@@ -1621,21 +1609,150 @@
     @media (hover:hover) and (pointer:fine){ .swatch:hover{border-color:var(--muted);} .swatch[aria-pressed="true"]:hover{border-color:var(--team);} }
   }
   @media screen and (min-width:900px) and (max-width:1199.98px){ .match-card > .view-row{grid-column:3;} .match-card{grid-template-columns:minmax(0,1fr) minmax(0,0.6fr) minmax(270px,1fr);} }
-
-  /* ---------- help, by topic ---------- */
-  .topic > summary{position:relative;display:grid;gap:2px;padding-right:26px;cursor:pointer;list-style:none;}
-  .topic > summary::-webkit-details-marker{display:none;}
-  .topic > summary::after{content:'›';position:absolute;right:4px;top:50%;font-size:1.4rem;line-height:1;color:var(--muted);transform:translateY(-54%);}
-  .topic[open] > summary::after{transform:translateY(-50%) rotate(90deg);}
-  .topic > summary:focus-visible{outline:2px solid var(--team-text);outline-offset:4px;border-radius:6px;}
-  .topic h2 i{margin-right:8px;font-style:normal;}
-  .topic .sub{margin:0;}
-  .topic[open] > summary{margin-bottom:12px;}
-  @media screen and (max-width:899.98px){
-    #panel-rules.active{display:flex;flex-direction:column;}
-    #panel-rules .topic{margin-bottom:10px;padding:14px 16px;}
-    #panel-rules .topic.now{order:-1;border-color:var(--team);}
+  /* ---------- help ---------- */
+  .help{color-scheme:dark;}
+  [data-theme="light"] .help{color-scheme:light;}
+  .help-tools{display:flex;gap:8px;margin-bottom:12px;}
+  .help-tools input{
+    flex:1;min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+    padding:10px 14px;border-radius:999px;font:500 1rem/1.3 'Inter',system-ui,sans-serif;
   }
+  .help-tools input:focus{outline:2px solid var(--team);outline-offset:1px;border-color:var(--team);}
+  .help-tools input::placeholder{color:var(--muted);opacity:1;}
+  .help-all{
+    flex:none;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;
+    background:var(--panel-2);color:var(--ink);font:700 0.84rem/1.3 'Inter',system-ui,sans-serif;white-space:nowrap;cursor:pointer;
+  }
+  .help-all::after{content:'';width:6px;height:6px;margin-top:-4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);}
+  .help-all.open::after{margin-top:3px;transform:rotate(225deg);}
+  .help-all:focus-visible{outline:2px solid var(--team-text);outline-offset:2px;}
+  .help-group{margin:20px 4px 9px;font:700 0.74rem/1.3 'Inter',system-ui,sans-serif;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+  .help-group:first-child{margin-top:4px;}
+  .help-page h2 i, .topic h2 i, .help-link i, .help-from i{font-style:normal;margin-right:10px;}
+  .help-lead{margin:0 0 14px;font-size:0.95rem;line-height:1.55;color:var(--muted);}
+  mark{background:rgba(var(--team-rgb),0.28);color:var(--ink);border-radius:3px;padding:0 1px;}
+
+  /* one answer: a line everyone sees, and more under it */
+  .fact{border-top:1px solid var(--line);}
+  .facts > .fact:last-child{border-bottom:1px solid var(--line);}
+  .fact > summary, div.fact{position:relative;display:grid;gap:3px 18px;padding:12px 28px 12px 0;list-style:none;}
+  .fact > summary{cursor:pointer;}
+  .fact > summary::-webkit-details-marker{display:none;}
+  .fact > summary::after{content:'';position:absolute;right:6px;top:18px;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s ease;}
+  .fact[open] > summary::after{transform:translateY(3px) rotate(225deg);}
+  .fact > summary:focus-visible, .help-link:focus-visible, .help-from:focus-visible{outline:2px solid var(--team-text);outline-offset:2px;border-radius:6px;}
+  .fact strong{font-size:0.95rem;line-height:1.45;}
+  .fact span{font-size:0.95rem;line-height:1.5;overflow-wrap:anywhere;}
+  .fact p{margin:-4px 28px 14px 0;font-size:0.92rem;line-height:1.6;color:var(--muted);}
+  .fact p b{color:var(--ink);}
+  .fact a{color:var(--team-text);}
+
+  /* the four ways to sub, each with its picture */
+  .fact-pics{display:grid;gap:10px;margin-bottom:16px;}
+  .fact.with-art{border:1px solid var(--line);border-radius:12px;background:var(--panel-2);}
+  .fact.with-art > summary, div.fact.with-art{grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;padding:12px 30px 12px 12px;}
+  .fact.with-art .fact-art{grid-row:1 / span 2;}
+  .fact.with-art strong{padding-top:6px;}
+  .fact.with-art > summary::after{right:14px;top:22px;}
+  .fact.with-art p{margin:0;padding:0 14px 14px;}
+  .art-key{display:flex;gap:8px;align-items:center;margin:-6px 2px 18px;font-size:0.82rem;color:var(--muted);}
+  .art-key i{width:13px;height:13px;border-radius:50%;background:var(--team);}
+  .art-key i + span{margin-right:12px;}
+  .art-key i.off{background:none;border:1.5px dashed var(--muted);}
+
+  .help-svg{display:block;width:100%;height:auto;font-style:normal;}
+  .art-floor{fill:var(--panel-3);stroke:var(--line);}
+  .art-line{stroke:var(--muted);stroke-width:1;opacity:0.5;}
+  .art-net{stroke:var(--ink);stroke-width:3;stroke-dasharray:4 3;}
+  .help-svg circle{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;}
+  .help-svg circle.on{fill:var(--team);stroke:var(--team);}
+  .help-svg circle.off{stroke-dasharray:3 2.4;}
+  .help-svg text{font:800 10px 'Inter',system-ui,sans-serif;fill:var(--ink);text-anchor:middle;}
+  .help-svg text.big{font-size:18px;}
+  .help-svg text.name{font-size:11.5px;font-weight:600;fill:var(--muted);}
+  .help-svg text.on{fill:var(--team-ink);}
+  .art-in, .art-out{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .art-in{stroke:var(--team-text);}
+  .art-out{stroke:var(--muted);}
+
+  .help-art{margin:0 0 18px;display:grid;gap:12px;}
+  .help-art figcaption{font-size:0.88rem;line-height:1.55;color:var(--muted);}
+  .help-art figcaption b{color:var(--ink);}
+  .wide-art{max-width:300px;margin:0 auto;}
+  .help-flow{display:flex;flex-wrap:wrap;gap:8px 0;margin:0;padding:0;list-style:none;}
+  .help-flow li{display:flex;align-items:center;padding:7px 13px;border-radius:999px;background:rgba(var(--team-rgb),0.15);color:var(--team-text);font-size:0.88rem;font-weight:700;}
+  .help-flow li + li{margin-left:28px;position:relative;}
+  .help-flow li + li::before{content:'→';position:absolute;left:-22px;color:var(--muted);font-weight:400;}
+
+  .help-steps{margin:0;padding:0;list-style:none;counter-reset:step;}
+  .help-steps li{position:relative;display:grid;gap:2px;padding:0 0 18px 46px;counter-increment:step;}
+  .help-steps li::before{content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(var(--team-rgb),0.15);color:var(--team-text);font:800 0.9rem/1 'Inter',system-ui,sans-serif;}
+  .help-steps li:not(:last-child)::after{content:'';position:absolute;left:14px;top:36px;bottom:6px;width:2px;background:var(--line);}
+  .help-steps strong{font-size:1rem;line-height:1.5;}
+  .help-steps span{font-size:0.95rem;line-height:1.55;}
+  .help-steps div{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:-8px;}
+
+  .help-from{min-height:40px;padding:8px 0;border:none;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer;}
+  .help-hit h2{margin:10px 0 2px;font-size:1.02rem;line-height:1.3;}
+
+  /* a phone: every topic is one line until it's opened */
+  @media screen and (max-width:899.98px){
+    .help-side{position:sticky;top:0;z-index:15;margin:-8px -16px 4px;padding:8px 16px;background:var(--bg);}
+    .looking .help-side{top:52px;}
+    .help-tools{margin-bottom:0;}
+    .help-main{overflow-anchor:none;}
+    .topic{margin-bottom:8px;padding:0 16px;}
+    .topic > summary{position:relative;display:block;padding:14px 26px 14px 0;cursor:pointer;list-style:none;}
+    .topic > summary::-webkit-details-marker{display:none;}
+    .topic > summary::after{content:'';position:absolute;right:6px;top:19px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s ease;}
+    .topic[open] > summary::after{transform:translateY(4px) rotate(225deg);}
+    .topic > summary:focus-visible{outline:2px solid var(--team-text);outline-offset:4px;border-radius:6px;}
+    .topic[open]{padding-bottom:10px;scroll-margin-top:70px;}
+    .looking .topic[open]{scroll-margin-top:122px;}
+    .topic h2{margin:0;}
+    .topic.now{border-color:var(--team);}
+    .facts > .fact:last-child{border-bottom:none;}
+    .help-steps li:last-child{padding-bottom:6px;}
+  }
+
+  /* a wide screen: the topics on the left, one of them on the right */
+  @media screen and (min-width:900px){
+    .help{display:grid;grid-template-columns:232px minmax(0,800px);gap:clamp(20px, 3vw, 44px);justify-content:center;align-items:start;}
+    .help-side{position:sticky;top:calc(var(--bar-h) + var(--gap));display:flex;flex-direction:column;max-height:calc(100vh - var(--bar-h) - 2*var(--gap));}
+    .help-side nav{min-height:0;overflow-y:auto;padding:0 2px 2px;scrollbar-width:thin;}
+    .help-tools{flex:none;flex-direction:column;gap:10px;margin-bottom:8px;}
+    .help-tools input{padding:9px 14px;font-size:0.9rem;}
+    .help-side .help-group{margin:12px 12px 4px;}
+    .help-side .help-group:first-child{margin-top:4px;}
+    .help-link{display:block;width:100%;padding:6px 12px;border:none;border-radius:9px;background:none;color:var(--ink);font:500 0.9rem/1.4 'Inter',system-ui,sans-serif;text-align:left;cursor:pointer;}
+    .help-link[aria-current]{background:rgba(var(--team-rgb),0.16);color:var(--team-text);font-weight:700;}
+    .help-main:focus{outline:none;}
+    .help-page{padding:30px 36px 22px;}
+    .help-page h2{margin:0 0 8px;font-size:1.75rem;line-height:1.15;}
+    .help-page .help-lead{margin-bottom:22px;font-size:1.05rem;}
+    .help-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+    .help-hit:first-of-type h2{margin-top:0;}
+    .fact > summary, div.fact{grid-template-columns:168px minmax(0,1fr);padding:15px 34px 15px 0;}
+    .fact > summary::after{top:21px;}
+    .fact p{max-width:60ch;margin:-6px 34px 18px 186px;}
+    .fact strong, .fact span{font-size:0.98rem;}
+    .fact p{font-size:0.95rem;line-height:1.65;}
+    .fact-pics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px;align-items:start;}
+    .fact.with-art > summary, div.fact.with-art{grid-template-columns:116px minmax(0,1fr);padding:14px 32px 14px 14px;}
+    .fact.with-art p{margin:0;padding:0 18px 16px;}
+    .help-art{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:26px;}
+    .help-art:has(.help-flow){grid-template-columns:1fr;gap:10px;}
+    .help-steps li{padding-bottom:22px;}
+    .help-next{margin-top:10px;float:right;}
+    .help-page::after{content:'';display:block;clear:both;}
+    .help-hit h2{font-size:1.15rem;margin:16px 0 2px;}
+    .help-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;margin:0;}
+    .help-keys dt{margin-bottom:6px;font-weight:700;}
+    .help-keys dd{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;margin:0;padding:8px 0;border-top:1px solid var(--line);font-size:0.94rem;line-height:1.5;}
+    @media (max-width:1019.98px){ .fact-pics{grid-template-columns:1fr;} .help-page{padding:26px 28px 20px;} .fact > summary, div.fact{grid-template-columns:140px minmax(0,1fr);} .fact p{margin-left:158px;} }
+    @media (hover:hover) and (pointer:fine){ .help-link:hover:not([aria-current]){background:rgba(128,140,160,0.10);} .fact > summary:hover strong{color:var(--team-text);} .help-from:hover{color:var(--team-text);} }
+  }
+  @media (prefers-reduced-motion: reduce){ .fact > summary::after, .topic > summary::after{transition:none;} }
   .empty-state p{margin:0 0 14px;}
   @media screen and (min-width:900px){ #panel-roster > #skillsCard{align-self:start;} }       /* no taller than its players */
 
@@ -1895,144 +2012,7 @@
 
     <!-- RULES & HELP (reached via the ? button in the header) -->
     <section class="tab-panel" id="panel-rules" tabindex="-1">
-
-      <details class="card topic" data-topic="basics">
-        <summary><h2><i aria-hidden="true">🏐</i>Volleyball basics</h2><span class="sub">The short version, if you need a refresher.</span></summary>
-        <ul class="rules-list">
-          <li>Two teams of <strong>6</strong> play at a time — squads here run up to 10, with subs filling the extra spots. If only 4 or 5 show up, you can still play short.</li>
-          <li>Every serve ends in a point for someone (<strong>rally scoring</strong>). First team to <strong>25</strong>, winning by at least <strong>2</strong>, takes the set. Matches are often best of 3 or best of 5 sets, and a deciding set is played to <strong>15</strong>, still win by 2.</li>
-          <li>Court positions are numbered 1–6. A team only <strong>rotates</strong> — everyone shifts one spot clockwise — when they win the serve back from the other team (a "side-out"). Winning a rally while already serving just keeps the same order.</li>
-          <li>Position 1 (back right) always serves.</li>
-          <li>Each team gets up to <strong>3 touches</strong> to send the ball back over — commonly dig (or receive) → set → attack.</li>
-          <li>A ball touched by a blocker doesn't count toward a team's 3 touches, and a block that deflects out of bounds is scored against the <strong>blocking</strong> team, not the hitter.</li>
-          <li>Common faults: hitting the ball into the net or out of bounds, touching the net during play, a double contact or a "carry" (holding/scooping the ball instead of a clean hit), and foot faults on the serve.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="rules">
-        <summary><h2><i aria-hidden="true">📏</i>More rules worth knowing</h2><span class="sub">Official indoor rules — rec leagues often relax a few of these.</span></summary>
-        <ul class="rules-list">
-          <li><strong>Court and net</strong> — the court is 18 m × 9 m, with an attack line 3 m from the net on each side. Official nets are 2.43 m for men and 2.24 m for women; rec and co-ed leagues vary (the 3D court uses 2.35 m).</li>
-          <li><strong>Serving</strong> — serve from behind the end line within 8 seconds of the whistle. Toss or release the ball and hit it with one hand or arm. A serve that clips the net and still goes over is in play.</li>
-          <li><strong>In or out</strong> — a ball touching a line is in. It's out if it lands outside the lines, hits an antenna or the net outside the antennae, crosses the net outside the antennae, or touches the ceiling or anything off the court (some gyms play low ceilings as a house rule).</li>
-          <li><strong>Positions at the serve</strong> — when the ball is served, each player on the receiving team has to be in rotation order with their neighbours (front/back and left/right), or it's an <strong>overlap</strong> fault. Since 2025 the international rules let the serving team stand anywhere; your league may still hold both teams to it. Once it's served, everyone can move anywhere.</li>
-          <li><strong>Clean contacts</strong> — you can play the ball off any part of your body, but it has to be hit, not caught or thrown. No one may touch it twice in a row, except after a block touch, or when a hard ball hits a player twice within one action on the team's first contact.</li>
-          <li><strong>At the net</strong> — touching the net between the antennae while playing the ball is a fault. Crossing the centre line is only a fault if your whole foot lands in the other court.</li>
-          <li><strong>Back row</strong> — back-row players can attack from behind the attack line, but can't block, and can't attack a ball that's entirely above the net from in front of it. Nobody may block the serve.</li>
-          <li><strong>The libero</strong> — a back-row specialist in a different-coloured jersey who can't block or attack a ball entirely above the net, and swaps in and out without using a substitution. Some leagues let the libero serve in one rotation. In this app, "Libero" is simply the name of position 6, which rotates like every other spot.</li>
-          <li><strong>Subs, timeouts and sides</strong> — official play allows 6 substitutions per set, and a starter who comes off can only return to their own spot. Each team gets 2 timeouts of 30 seconds per set. Teams switch ends after each set, and at 8 points in a deciding set.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="rally">
-        <summary><h2><i aria-hidden="true">🎲</i>What can happen in a rally (Simulation)</h2><span class="sub">The Simulation models a lot more than just "kill or error".</span></summary>
-        <ul class="rules-list">
-          <li><strong>Serve</strong> — an ace, a return, or a miss. Low serve skill misses <em>a lot</em> — mostly short serves that don't clear the net — while a strong server rarely misses at all. A sharp server also aims at the weaker passer. Skill decides the kind of serve too: underhand, standing, jump float or full jump serve.</li>
-          <li><strong>Passing quality</strong> — every receive, dig, and scramble is rated Perfect / Good / Poor / Overpass / Shank rather than just succeeding automatically. A shank costs the point immediately; a poor pass drags down whatever comes next. A hard spike is tougher to control than a tip or a roll shot.</li>
-          <li><strong>Overpass</strong> — a pass that sails right back over the net untouched, handing the other team an easy, mostly-undefended swing.</li>
-          <li><strong>Real 3-touch limit</strong> — each side gets receive/dig → set → attack. A bad enough set can force a team to burn their last touch just saving it, leading to either a scrambled free ball over the net or an outright <strong>four hits</strong> fault if someone tries to attack anyway. A double contact or carry on the set can also draw the whistle.</li>
-          <li><strong>Attack type</strong> — most swings are hard-driven, but a hitter will sometimes tip it softly, go for a roll shot, or the setter will sneak in a surprise dump. With six on court, a strong attacker in the back row sometimes swings from behind the attack line.</li>
-          <li><strong>Blocking</strong> — whoever is across the net from the hitter goes up, and often the middle joins them. Two blockers stop more than one, and a poor set gives them time to get there. A block can stuff the attack outright, deflect it out for a point to the <strong>attacker</strong>, or just stay alive as a scramble for the hitting team to dig and try again.</li>
-          <li>Rare stuff happens too: a blocker can touch the net (automatic point to the attacker), a hit can go wide of the antenna, or the ball can clip the ceiling.</li>
-          <li><strong>Playing short</strong> — fewer defenders leave more floor open, so serves and attacks land more often. With 4, one front player sets the other, who is easier to block.</li>
-          <li><strong>Opponent skill</strong> — before starting, a 1–10 slider sets how good a computer team is overall. Each opponent's serve/attack/receive varies a little around that level, so they don't all play identically.</li>
-          <li><strong>Stats</strong> — open <strong>Set stats</strong> (<strong>Match stats</strong> over several sets) for a box score: side-out %, aces, kills, hitting percentage, blocks, digs, pass rating and faults. It opens by itself at the end.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="subs">
-        <summary><h2><i aria-hidden="true">🔄</i>How subs work here</h2><span class="sub">A simplified model built for pickup and rec games.</span></summary>
-        <ul class="rules-list">
-          <li>With 7 to 10 players, the extras come on as your team rotates. Pick how under <strong>How subs rotate</strong> on the Lineup court.</li>
-          <li><strong>Left / right side</strong> — each sub waits on a side bench. A <strong>right</strong>-side sub enters straight into the serving spot (Position 1) the moment it's their turn. A <strong>left</strong>-side sub enters one step further around, at Position 4 — after passing through Positions 6 and 5. Whoever gets bumped off court waits on that same side's bench until it's their turn to come back in.</li>
-          <li><strong>Double left</strong> and <strong>Double right</strong> — for courts with no room on one side. Every sub waits in one line on the side you pick, and comes on and goes off there. On the left, the next one comes in at Position 4 as the Back Left player goes off. On the right, they come in to serve as the Front Right player goes off. When you change ends, tap the other one: the line keeps its order.</li>
-          <li><strong>Off after serving</strong> — common in rec leagues. When your team rotates, the player who just served goes off and the next sub comes on in their place at Position 6 (back middle, called Libero here). Over a full cycle everyone serves once and sits the same number of rotations. If the other team serves first, your starting Server goes off at your first rotation without having served.</li>
-          <li>Each bench is a line: the player marked <strong>next in</strong> comes on first. Drag bench players to reorder them, or choose who's next in under <em>By position</em>. With one sub on each side, both come in on the first rotation.</li>
-          <li>If a starter can't make it, the next sub covers their spot. Add a fill-in for them (or check them back in) and everything goes back to how it was.</li>
-          <li><strong>Playing short</strong> — with 5, the back middle stays open. With 4, it's two in front and two behind. Everyone still rotates clockwise through the spots you have. Some leagues make you rotate the empty spot too, so check yours.</li>
-          <li>The coach sheet marks the current rotation and shows who comes on for whom at the next rotation. In the Simulation, computer opponents with subs follow the same rule as your team, on the same side of the gym. Your other team subs its own way, but if both teams use one side, it's the same side of the gym.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="court">
-        <summary><h2><i aria-hidden="true">🎥</i>The 3D court</h2><span class="sub">Switch the Simulation from 2D to 3D to watch the match on a full court.</span></summary>
-        <ul class="rules-list">
-          <li><strong>Cameras</strong> — <strong>TV</strong>, <strong>Sideline</strong>, <strong>End line</strong> and <strong>Overhead</strong> each follow the play from one spot. <strong>Action</strong> stays close to the ball, then goes in on whoever won the point.</li>
-          <li><strong>Looking around</strong> — drag to turn, pinch or scroll to zoom, double-tap to reset. Tap a player to see the game through their eyes; <strong>Back</strong> returns you.</li>
-          <li><strong>Corner buttons</strong> — names on or off, sound on or off, and full screen, which adds the score and a pause button.</li>
-          <li><strong>Replay point</strong> — watch the last rally again from any camera. Drag the bar to any moment, and pick ¼, ½ or full speed. A match that was running carries on afterwards.</li>
-          <li><strong>Details</strong> — who played the ball last, how fast and how high, with the path it's on.</li>
-          <li><strong>Reading the court</strong> — each team wears its own colour, and shirt numbers follow the roster order. Computer opponents wear blue, or red or gold if that's too close to yours. A gold ring marks whoever has just played the ball, and a ring on the floor shows where it landed. Better servers jump serve, better attackers jump higher.</li>
-          <li><strong>Loading and speed</strong> — the 3D court needs an internet connection the first time it loads; offline, or without WebGL, the 2D court is used. A slower device drops the floor reflections first, then some sharpness, then the shadows.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="live">
-        <summary><h2><i aria-hidden="true">⏱️</i>Live match</h2><span class="sub">Under More. Score a real game from the bench, one tap a point.</span></summary>
-        <ul class="rules-list">
-          <li><strong>Points</strong> — tap the team that won the point. When you win the serve back, your team rotates and the app says who comes on for whom and who serves.</li>
-          <li><strong>Who scored</strong> — optional. After your point, tap a name, <strong>Ace</strong> or <strong>Their mistake</strong> to keep a count for each player.</li>
-          <li><strong>Undo</strong> — goes back one thing at a time, even into the set before.</li>
-          <li><strong>Fix or end</strong> — swap two players, turn the rotation, switch the serve, or end a set or the match early.</li>
-          <li><strong>Between sets</strong> — each set starts from the lineup on the Lineup page, so change it there during the break. Deciding sets go to 15.</li>
-          <li><strong>Saved as you go</strong> — every tap is saved, so a locked phone or a closed page loses nothing, and the screen stays on during a match. Finished matches go to past results.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="tools">
-        <summary><h2><i aria-hidden="true">🧩</i>Lineup tools</h2><span class="sub">Under the court on the Lineup page.</span></summary>
-        <ul class="rules-list">
-          <li><strong>Saved lineups</strong> — keep the lineup on the court under a name and bring it back later. Whoever is checked in today stays checked in.</li>
-          <li><strong>Playing time</strong> — how much of a set each player can expect. <strong>Even it up between sets</strong> starts each later set from the rotation that shares time out best, in Live and in the Simulation.</li>
-          <li><strong>Best lineup</strong> — plays thousands of sets in different orders against your Simulation opponent, the computer or your other team, and shows the one that wins most often. It's only as good as the skill ratings you give your players.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="games">
-        <summary><h2><i aria-hidden="true">📅</i>Games and costs</h2><span class="sub">Both under More.</span></summary>
-        <ul class="rules-list">
-          <li><strong>+ Season</strong> — the same evening every week. Before you save, you can change any week's time and opponent, or take a week out.</li>
-          <li><strong>Calendar</strong> — tap a day to add a game, or a game to change it or put it in Google Calendar. Each team's games are in its colour.</li>
-          <li><strong>Export .ics</strong> — opens in Apple, Google and Outlook calendars. If a game changes later, export again. On an iPhone, delete that game from Calendar first, or it may keep the old time.</li>
-          <li><strong>Import .ics</strong> — reads a league's calendar file, or your own games from another device.</li>
-          <li><strong>Split costs</strong> — enter what was paid and by whom. Everyone who's in pays the same, and you tick people off as they pay. Changing a cost later only moves the difference.</li>
-          <li>Both stay on this device until you share them.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="share">
-        <summary><h2><i aria-hidden="true">🔗</i>Sharing</h2><span class="sub">Under More, and wherever there's a Share button.</span></summary>
-        <ul class="rules-list">
-          <li><strong>Links</strong> — everything is written into the link itself. Nothing is uploaded and a link never runs out, but it shows things as they were when you made it.</li>
-          <li><strong>Opening one</strong> — you see it before anything is saved. <strong>Save</strong> keeps it, and <strong>✕</strong> takes you back to your own teams.</li>
-          <li><strong>After changes</strong> — share again. A newer link brings a team or games you already have up to date instead of adding them twice.</li>
-          <li><strong>Other ways</strong> — a QR code, a picture, text, print, or a file. <strong>Everything</strong> moves all your teams to another phone.</li>
-          <li>Lineup and team links leave skill ratings out unless you add them. Anyone with a link can open it.</li>
-          <li><strong>On an iPhone</strong>, links open in Safari. If you use VolleySimPro from the Home Screen, paste the link on its Share page instead.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="style">
-        <summary><h2><i aria-hidden="true">🎨</i>Customize and the clean view</h2><span class="sub">Under More.</span></summary>
-        <ul class="rules-list">
-          <li><strong>Court and ball</strong> — pick a look or your own colours. The 2D court, the 3D court and shared pictures all use it.</li>
-          <li><strong>Around the 3D court</strong> — a full arena, a quiet gym, outdoors, or nothing at all. Outdoors with a sand court is a beach.</li>
-          <li><strong>Clean view</strong> — just the court, the players and the score, in 2D and 3D. Turn it on beside the 2D/3D switch.</li>
-          <li><strong>2D court from above</strong> — players move around a real court instead of standing in boxes.</li>
-        </ul>
-      </details>
-
-      <details class="card topic" data-topic="app">
-        <summary><h2><i aria-hidden="true">📱</i>Using this app</h2></summary>
-        <ul class="rules-list">
-          <li><strong>Roster</strong> — add up to 10 players and set each player's serve, attack, and receive skill. Everyone starts with the same gender-neutral look. Tap a face to change the name, or to choose girl or guy, skin, hair, height and hitting hand. <strong>🎲 Randomize</strong> rolls everything about a team at once or one thing at a time, and keeps names you typed. <strong>Team colour</strong> is what the team wears, and the app wears it too. A <strong>second team</strong> is optional: it has its own colour, players, lineups and results, and the tabs at the top switch between the two. <strong>🎲 Random team</strong> makes one up for you. <strong>Export team</strong> saves a whole team to a file, and <strong>Import team</strong> opens one from another device. <strong>Import FireWalls</strong> fills an empty roster; if your roster is already FireWalls, it only adds whoever's missing and keeps everyone's skills. With another team open, it adds FireWalls next to it.</li>
-          <li><strong>Lineup</strong> — check off who showed up, 4 or more (<strong>Select everyone</strong> checks the whole roster in one tap) and add a same-day replacement if someone can't make it — they take that player's spot. Then build the starting lineup on the court: drag a player onto another spot or a bench to swap them (on a phone, slide sideways or press and hold first), or tap one player and then where they should go. <strong>Shuffle</strong> makes a random lineup (with Undo), and <strong>Set positions</strong> lets you pick <em>By position</em> (who plays each spot) or <em>By player</em> (each player's spot). Step through the rotations to preview them.</li>
-          <li><strong>Sheet</strong> — from the bottom of Lineup<span class="wide-only"> (or the top bar)</span>, view every rotation at once, or print it for whoever's running subs court-side.</li>
-          <li><strong>Simulation</strong> — pick a single set, best of 3 or best of 5, who to play and the playback speed, then watch it play out point-by-point using your players' actual skills and the same rotation rules as your real lineup. Play the computer at any squad size and skill level, or your two teams against each other, each with its own lineup, skills and way of subbing. Every set starts from your current lineup, so you can pause and change it between sets. At the end it names the player of the match, and the stats can show each player. The status line under the heading always says whether the match is ready, playing, paused, replaying or final.</li>
-          <li><strong>More</strong> — live scoring, games, split costs, sharing, Customize, Randomize, and light or dark mode. While you score a match, the More tab shows the score and takes you straight to it.</li>
-          <li class="wide-only"><strong>On a computer</strong> — in Lineup, <kbd>←</kbd> and <kbd>→</kbd> step through the rotations; in the Simulation, <kbd>Space</kbd> starts, pauses and resumes. On the 3D court, <kbd>1</kbd> to <kbd>5</kbd> pick a camera, the arrow keys turn it, <kbd>+</kbd> and <kbd>−</kbd> zoom, <kbd>R</kbd> replays the point and <kbd>F</kbd> fills the screen. <kbd>C</kbd> turns the clean view on and off. In a live match, <kbd>←</kbd> is your point, <kbd>→</kbd> is theirs and <kbd>U</kbd> undoes. Click ✎ in the Roster to rename a player.</li>
-        </ul>
-      </details>
+      <div class="help" id="helpContent"></div>
     </section>
   </main>
 </div>
@@ -5730,6 +5710,155 @@ var VBPlay = (function(G, B){
 })(VBGeom, VBBody);
 
 </script>
+<script id="vb-help">
+/* =====================================================================
+   VBHelp — the words on the Help page, and nothing else. A topic is
+     { id, icon, title, lead, art, facts: [[term, short, full, picture], ...] }
+   `short` is the line everyone sees. `full` opens under it, and can be left out
+   when the line says it all. `picture` names a small court drawing. Simple tags
+   (<b>, <i>, <kbd>, <a>) are fine. `steps` and `keys` replace facts where a list
+   of steps or a table of keys reads better.
+   ===================================================================== */
+var VBHelp = { groups: [
+  { title: 'Using the app', topics: [
+    { id: 'start', icon: '👋', title: 'Getting started', lead: 'From an empty roster to a match.', steps: [
+      ['Add your players', 'Anywhere from 4 to 10. Set their skills if you want to simulate matches.', { roster: 'Roster' }],
+      ['Check off who’s here', 'Someone missing? Add a fill-in for the day.', { lineup: 'Lineup' }],
+      ['Put them in place', 'Drag players between the court and the bench, then step through the rotations to see every sub before it happens.'],
+      ['Print or share it', 'The coach sheet has every rotation on one page.', { coach: 'Coach sheet' }],
+      ['Play', 'Score the real match live, or watch your lineup play one here first.', { live: 'Live match', match: 'Simulation' }]
+    ] },
+    { id: 'teams', icon: '👥', title: 'Players and teams', lead: 'Each team keeps its own players, colour, lineups and results.', facts: [
+      ['Skills', 'Serve, attack and receive, from 0 to 100. 50 is average.', 'Only the Simulation and the lineup finder use them. Serve decides aces, misses and the kind of serve. Attack decides kills, hitting errors and blocks. Receive decides passes and digs.'],
+      ['Looks', 'Tap a face to change it.', 'Everyone starts with the same gender-neutral look. You can choose girl or guy, skin, hair, height and hitting hand. It only changes how players look, not how they play.'],
+      ['Names', 'Tap the team’s name to change it, or a face to change a player’s.', 'On a computer, ✎ next to a player renames them too.'],
+      ['Team colour', 'Your team wears it, and so does the app while that team is open.'],
+      ['Second team', 'Optional. The tabs at the top switch between teams.', 'Every team has its own colour, players, lineups and results. Two teams can play each other in the Simulation.'],
+      ['Randomize', 'Makes up a whole team, or rolls one thing at a time.', 'It can roll the team name, colour, player names, skills, looks, lineup, and how subs rotate. <b>Everything</b> keeps the names you typed. <b>Random team</b> makes a new team next to yours.'],
+      ['Import FireWalls', 'Fills an empty roster with the FireWalls.', 'If your roster is already FireWalls, it only adds whoever’s missing and leaves everyone’s skills alone. If another team is open, FireWalls is added next to it.'],
+      ['Export and import', 'Saves a team to a file, and opens it on another device.', 'The file has everything: players, skills, looks, lineups, results, games and costs.']
+    ] },
+    { id: 'lineup', icon: '📋', title: 'Lineup and rotations', lead: 'See every rotation and every sub before you play.', facts: [
+      ['Who’s here', 'Check off at least 4 players.', '<b>Select everyone</b> does the whole roster in one tap.'],
+      ['Fill-ins', 'Add a replacement for today, and they take the missing player’s spot.', 'They aren’t added to your roster. If the missing player turns up after all, remove the fill-in and check the player off again.'],
+      ['Moving players', 'Drag one player onto another to swap them.', 'On a phone, slide sideways, or press and hold first, so the page can still scroll. You can also tap a player and then tap where they go.'],
+      ['Set positions', 'The same thing with lists, by position or by player.'],
+      ['Shuffle', 'Makes a random lineup. Undo brings yours back.'],
+      ['Rotations', '◀ and ▶ step through them.', 'One full cycle has a rotation for each player. Everyone serves once before it starts over.'],
+      ['Coach sheet', 'Every rotation on one page, to print or share.', 'It marks the current rotation and says who comes on for whom at the next one.'],
+      ['Saved lineups', 'Keep a lineup under a name and bring it back later.', 'Whoever is checked off today stays that way. You can keep 12 per team.'],
+      ['Playing time', 'How much of a set each player can expect.', '<b>Even it up between sets</b> starts each later set from the rotation that shares time out best, in a live match and in the Simulation.'],
+      ['Best lineup', 'Plays thousands of sets to find the order that wins most often.', 'It plays against your Simulation opponent. The answer is only as good as the skill ratings you gave your players.']
+    ] },
+    { id: 'subs', icon: '🔄', title: 'How subs rotate', lead: 'With 7 to 10 players, the extras come on as your team rotates. Pick one of these on the Lineup page.', facts: [
+      ['Left / right side', 'Subs wait on both sides of the court.', 'From the right, a sub comes on to serve as the Front Right player goes off. From the left, a sub comes on at Front Left as the Back Left player goes off. Whoever goes off joins the bench on that side.', 'sides'],
+      ['Off after serving', 'Whoever just served goes off.', 'The next sub comes on at back middle, Position 6. If the other team serves first, your starting server goes off at your first rotation without having served.', 'serve'],
+      ['Double left', 'One line of subs, all on the left.', 'For courts with no room on the right. The next sub comes on at Front Left as the Back Left player goes off. When you change ends, switch to Double right and the line keeps its order.', 'left'],
+      ['Double right', 'One line of subs, all on the right.', 'For courts with no room on the left. The next sub comes on to serve as the Front Right player goes off.', 'right'],
+      ['A full cycle', 'Everyone serves once and plays six rotations.', 'That holds for all four ways, with any number of subs.'],
+      ['Who comes on next', 'The player marked <b>next in</b>.', 'Each bench is a line. Drag players to reorder it, or pick who’s next under Set positions.'],
+      ['A starter is missing', 'The next sub covers their spot.', 'Check them off again and everything goes back to how it was. Or add a fill-in, who takes their exact spot.'],
+      ['Playing with 5', 'Back middle stays open.', 'Everyone still rotates clockwise through the spots you have. Some leagues make you rotate through the open spot too, so check yours.'],
+      ['Playing with 4', 'Two in front and two behind.'],
+      ['The other team', 'Computer opponents sub the same way you do.', 'Your own second team subs the way you set it up. When both teams use only one side, it’s the same side of the gym.']
+    ] },
+    { id: 'live', icon: '⏱️', title: 'Live match', lead: 'Score a real game from the bench, one tap a point. It’s under More.', facts: [
+      ['Points', 'Tap the team that won the point.', 'When you win the serve back, your team rotates, and the app says who comes on for whom and who serves.'],
+      ['Who scored', 'Optional. Tap a name after your point.', 'You can also tap <b>Ace</b> or <b>Their mistake</b>. The app keeps a count for each player.'],
+      ['Undo', 'Goes back one step at a time, even into the set before.'],
+      ['Timeouts', 'Two a set for each team. Tap to use one.'],
+      ['Fix or end', 'Swap two players, turn the rotation, switch the serve, or end a set or match early.'],
+      ['Between sets', 'Each set starts from your current lineup.', 'Change it on the Lineup page during the break. Deciding sets go to 15.'],
+      ['Saving', 'Every tap is saved.', 'A locked phone or a closed page loses nothing, and the screen stays on during a match. Finished matches go to past results.']
+    ] },
+    { id: 'match', icon: '🎮', title: 'Simulation', lead: 'Watch your lineup play a match, point by point.', facts: [
+      ['Match length', 'A single set, best of 3 or best of 5.'],
+      ['Computer opponents', 'A squad of 4 to 10, at skill 1 to 10.', 'Each opponent’s skills vary a little around that level, so they don’t all play the same.'],
+      ['Your other team', 'Plays with its own lineup, skills and way of subbing.'],
+      ['Speed', '0.5×, normal, 2.5× or 5×.', 'At 0.5× everything takes twice as long. You can change it, pause, or switch between 2D and 3D at any point in the match.'],
+      ['Between sets', 'Pause and change your lineup. Each set starts from it.'],
+      ['Stats', 'A box score for both teams and every player.', 'Side-out %, aces, kills, hitting percentage, blocks, digs, pass rating and faults. It opens by itself at the end, with the player of the match.'],
+      ['Clean view', 'Just the court, the players and the score.', 'The button is beside the 2D/3D switch and works for both.']
+    ] },
+    { id: 'rally', icon: '🎲', title: 'How a rally is decided', lead: 'Every touch is a roll of the dice, weighted by the skills of the players involved.', art: 'rally', facts: [
+      ['Serve', 'An ace, a miss, or a ball in play.', 'A weak server misses a lot, mostly into the net. A strong one rarely misses, wins more aces and aims at your weaker passers. Skill also picks the style: underhand, float, jump float or jump serve.'],
+      ['Pass', 'Perfect, good, poor, straight back over, or a shank.', 'A better pass makes a better set and more kills. A shank loses the point. A pass that sails back over is an easy swing for the other team. Hard spikes are tougher to control than tips.'],
+      ['Set', 'A poor set makes everything after it harder.', 'It can be whistled as a double contact or a carry, turn into a scramble, or become a free ball for the other side. Now and then the setter dumps the ball over instead.'],
+      ['Attack', 'A kill, an error, a block or a dig.', 'It depends on the hitter, the set and the block. Most swings are hard, some are tips or roll shots, and a strong back-row player sometimes hits from behind the attack line.'],
+      ['Block', 'One or two players go up.', 'A block can end the point, go out off the blocker’s hands, or stay in play. A blocker who touches the net loses the point.'],
+      ['Three touches', 'A team that wastes one on a bad set can run out.', 'It then scrambles a free ball over, or gets called for four hits.'],
+      ['Short teams', 'Fewer players leave more floor open.', 'Serves and attacks land more often against 4 or 5. A team of 4 also has only one hitter at the net, who is easier to block.']
+    ] },
+    { id: 'court', icon: '🎥', title: '3D court', lead: 'Switch the Simulation from 2D to 3D to see the match on a full court.', facts: [
+      ['Cameras', 'TV, Sideline, End line, Overhead and Action.', 'The first four follow play from one place. Action stays close to the ball, then goes in on whoever won the point.'],
+      ['Look around', 'Drag to turn, pinch or scroll to zoom, double-tap to reset.'],
+      ['Through a player’s eyes', 'Tap a player. <b>Back</b> returns you.'],
+      ['Replay point', 'Watch the last rally again, from any camera.', 'Drag the bar to any moment and pick ¼, ½ or full speed. If the match was running, it carries on afterwards.'],
+      ['Corner buttons', 'Names, sound and full screen.', 'Full screen also shows the score and a pause button.'],
+      ['Details', 'Who played the ball, how fast and how high.'],
+      ['Who’s who', 'Shirt numbers follow the roster order.', 'Each team wears its own colour. Computer opponents wear blue, or red or gold if that’s too close to yours. A gold ring marks whoever just played the ball, and a ring on the floor shows where it landed.'],
+      ['What it needs', 'An internet connection the first time.', 'Without one, or without 3D graphics, you get the 2D court. A slower device drops the floor reflections first, then some sharpness, then the shadows.']
+    ] },
+    { id: 'games', icon: '📅', title: 'Games and costs', lead: 'Your season on a calendar, and who owes whom for it. Both are under More.', facts: [
+      ['+ Season', 'A game on the same evening every week.', 'Before you save, you can change any week’s time or opponent, or take a week out.'],
+      ['+ Game', 'Adds one game. So does tapping a day.', 'Tap a game to change it, delete it, or put it in Google Calendar.'],
+      ['Export .ics', 'Opens in Apple, Google and Outlook calendars.', 'If a game changes, export again. On an iPhone, delete the old game from Calendar first, or it may keep the old time.'],
+      ['Import .ics', 'Reads a league’s calendar file.'],
+      ['Split costs', 'Enter what was paid and by whom, and it works out who owes whom.', 'Everyone who’s in pays the same, and you check people off as they pay. If a cost changes later, only the difference moves.']
+    ] },
+    { id: 'share', icon: '🔗', title: 'Sharing and backup', lead: 'What you share is written into the link itself. Nothing is uploaded.', facts: [
+      ['What you can share', 'A lineup, team, match-up, games, costs, results, court look, or everything.', 'Look under More, or for a Share button on the page you’re on. Besides a link, there’s a QR code, a picture, text, print or a file, depending on what it is.'],
+      ['Opening a link', 'You see it first. Nothing is saved until you tap <b>Save</b>.', '✕ takes you back to your own teams.'],
+      ['After changes', 'Share again. A link shows things as they were when you made it.', 'If you already have that team or those games, the newer link can update them instead of adding them twice.'],
+      ['Who can see it', 'Anyone who has the link.', 'Lineup and team links leave skill ratings out unless you add them.'],
+      ['Backup', 'Share <b>Everything</b> as a file, or send yourself the link.', 'It has all your teams, games and costs. It’s also how you move to another phone.'],
+      ['On an iPhone', 'Links open in Safari, not in the Home Screen app.', 'In the Home Screen app, open More, then Share, and paste the link there.']
+    ] },
+    { id: 'style', icon: '🎨', title: 'Customize', lead: 'Change how the court and the ball look. It’s under More.', facts: [
+      ['Court and ball', 'Pick a look, your team’s colours, or your own.', 'The 2D court, the 3D court and shared pictures all use it.'],
+      ['Around the 3D court', 'An arena, a quiet gym, outdoors, or nothing at all.', 'Outdoors with the sand court is a beach.'],
+      ['2D court from above', 'Players move around a real court instead of standing in boxes.'],
+      ['Light and dark', 'The switch is under More.']
+    ] },
+    { id: 'keys', icon: '⌨️', title: 'Keyboard shortcuts', wide: true, lead: 'They work whenever you’re not typing.', keys: [
+      ['Lineup', [[['←', '→'], 'Step through the rotations']]],
+      ['Simulation', [[['Space'], 'Start, pause or resume'], [['C'], 'Clean view on or off']]],
+      ['3D court', [[['1', '–', '5'], 'Pick a camera'], [['←', '→', '↑', '↓'], 'Turn'], [['+', '−'], 'Zoom'], [['R'], 'Replay the last point'], [['F'], 'Full screen']]],
+      ['Live match', [[['←'], 'Your point'], [['→'], 'Their point'], [['U'], 'Undo']]]
+    ] },
+    { id: 'about', icon: 'ℹ️', title: 'About', lead: 'VolleySimPro is one web page. There’s no account and no server behind it.', facts: [
+      ['Your data', 'Stays in this browser, on this device.', 'Clearing the browser’s data deletes your teams, so keep a backup: More, then Share, then Everything.'],
+      ['Home Screen', 'Add it to your phone and it opens like an app.', 'Use the button on the Home page, or your browser’s Share menu.'],
+      ['How it’s made', 'The code and how it works are <a href="https://github.com/hilal-safi/hilal-safi.github.io" target="_blank" rel="noopener">on GitHub</a>.']
+    ] }
+  ] },
+  { title: 'Volleyball', topics: [
+    { id: 'basics', icon: '🏐', title: 'The basics', lead: 'Enough to follow a match, or to join one.', art: 'spots', facts: [
+      ['Teams', 'Six a side.', 'Squads here go up to 10, with subs for the extra players. With 4 or 5 you can still play short.'],
+      ['Scoring', 'Every rally is a point. First to 25 takes the set, winning by 2.', 'Matches are usually best of 3 or best of 5 sets. A deciding set goes to 15, still winning by 2.'],
+      ['Rotating', 'Win the serve back, and everyone moves one spot clockwise.', 'That’s called a side-out. If you win a rally on your own serve, you stay where you are and the same player serves again.'],
+      ['Serving', 'Whoever is at back right, Position 1, serves.'],
+      ['Three touches', 'Usually a dig, a set and an attack.', 'A touch by a blocker doesn’t count. If a block goes out, the point goes to the hitter’s team.'],
+      ['Common faults', 'Hitting it out or into the net, touching the net, or holding the ball.', 'Stepping on the end line on a serve is one too, and so is playing the ball twice in a row.']
+    ] },
+    { id: 'rules', icon: '📏', title: 'More rules', lead: 'Official indoor rules. Rec leagues often relax a few of them.', facts: [
+      ['Court', '18 m by 9 m, with an attack line 3 m from the net on each side.'],
+      ['Net', '2.43 m for men, 2.24 m for women.', 'Rec and co-ed leagues vary. The 3D court here uses 2.35 m.'],
+      ['The serve', 'From behind the end line, within 8 seconds of the whistle.', 'Toss or release the ball and hit it with one hand or arm. A serve that clips the net and goes over is in play.'],
+      ['In or out', 'On the line is in.', 'It’s out if it lands outside the lines, hits an antenna, crosses the net outside the antennas, or touches the ceiling or anything off the court. Some gyms play low ceilings as a house rule.'],
+      ['Order at the serve', 'Players have to be in rotation order when the ball is served.', 'Each player has to be the right way round with their neighbours, front to back and left to right, or it’s an overlap fault. Once the ball is served, everyone can move. Since 2025 the international rules let the serving team stand anywhere, but your league may still hold both teams to it.'],
+      ['Clean contacts', 'Any part of the body is fine. Hit the ball, don’t catch or throw it.', 'Nobody may touch it twice in a row, except after a block, or when it hits a player twice in one motion on the team’s first touch.'],
+      ['At the net', 'Touching the net while playing the ball is a fault.', 'That’s for the part between the antennas. Crossing the centre line is only a fault if your whole foot lands on the other side.'],
+      ['Back row', 'Back-row players can’t block, and attack from behind the attack line.', 'In front of the line, they can only send the ball over if part of it is below the top of the net. Nobody may block a serve.'],
+      ['Libero', 'A back-row specialist in a different shirt.', 'A libero can’t block, can’t attack a ball above the net, and goes in and out without using up a sub. Some leagues let the libero serve in one rotation. In this app, Libero is only the name of Position 6, which rotates like every other spot.'],
+      ['Subs', 'Six a set.', 'A starter who goes off can only come back to their own spot.'],
+      ['Timeouts', 'Two a set, 30 seconds each.'],
+      ['Changing ends', 'After every set, and at 8 points in a deciding set.']
+    ] }
+  ] }
+] };
+if(typeof module!=='undefined' && module.exports) module.exports = VBHelp;
+</script>
 <script id="vb-app">
 (function(){
   "use strict";
@@ -5759,6 +5888,7 @@ var VBPlay = (function(G, B){
     theme: 'dark',        // 'dark' | 'light'
     style: null,          // how the court, ball and hall look (see cleanStyle)
     simView: '2d',        // '2d' | '3d' — which court the Simulation shows
+    helpFull: false,      // the Help page has everything expanded
     teamId: '',           // which team this is, among the ones kept on this device
     teamMade: 0,          // when it was made, so the list of teams keeps its order (0 for the first)
     teamColour: '',       // one of VBTools.COLOURS; the whole app wears it while the team is open
@@ -5907,6 +6037,7 @@ var VBPlay = (function(G, B){
     s.theme = s.theme==='light' ? 'light' : 'dark';
     s.style = cleanStyle(s.style);
     s.simView = s.simView==='3d' ? '3d' : '2d';
+    s.helpFull = s.helpFull===true;
     s.teamId = typeof s.teamId==='string' && ID.test(s.teamId) ? s.teamId : uid();
     s.teamMade = isFinite(s.teamMade) ? Number(s.teamMade) : 0;
     s.teamColour = isColour(s.teamColour) ? s.teamColour : '';           // filled in by giveColours
@@ -7649,9 +7780,9 @@ var VBPlay = (function(G, B){
   /* ---------- match clock ---------- */
   // Each rally is planned in full when it starts (VBPlay) and then plays along
   // one timeline, counted in match seconds. Both courts and the play-by-play
-  // read this clock, so they always agree. It stands still while paused and
-  // runs faster at the higher speeds.
-  var RATE = { normal: 1, fast: 2.5, veryfast: 5 };
+  // read this clock, so they always agree. It stands still while paused, and
+  // runs slower or faster with the speed.
+  var RATE = { slow: 0.5, normal: 1, fast: 2.5, veryfast: 5 };
   var clock = { t: 0, at: 0, on: false, due: 0, next: Infinity };      // `next`: match time of the next thing to happen, `due`: when that is on the wall clock
   var lastRally = null;  // the last finished rally, kept for the 3D replay
   function rate(){ return RATE[sim ? sim.speed : lastSimSpeed] || 1; }
@@ -7991,9 +8122,10 @@ var VBPlay = (function(G, B){
       '<div class="sim-status" id="simStatus" role="status" aria-live="polite"></div>'+
       '<div class="scoreboard" id="scoreboard"></div>'+
       '<div class="segmented" id="speedToggle" role="group" aria-label="Playback speed">'+
+        '<button data-speed="slow">0.5×</button>'+
         '<button data-speed="normal">Normal</button>'+
-        '<button data-speed="fast">Fast (2.5×)</button>'+
-        '<button data-speed="veryfast">Very Fast (5×)</button>'+
+        '<button data-speed="fast">2.5×</button>'+
+        '<button data-speed="veryfast">5×</button>'+
       '</div>'+
       '<div class="match-controls" id="matchControls"></div>'+
       '<details class="stats-panel" id="statsPanel" hidden><summary id="statsTitle">Set stats</summary>'+
@@ -11806,6 +11938,7 @@ var VBPlay = (function(G, B){
     gamesKept = v.mine.games;
     if(v.pack.kind!=='all') state.theme = seen.theme;
     state.simView = seen.simView;
+    state.helpFull = seen.helpFull;
     gamesTeam = 'all';
     calendarAt = '';
     applyTheme();
@@ -12650,16 +12783,182 @@ var VBPlay = (function(G, B){
   document.getElementById('crumbBtn').addEventListener('click', function(){ setActiveTab(activeTab==='rules' ? helpReturnTab : navTab); });
 
   /* ============================= HELP ============================= */
-  // On a phone every topic is one line, and the one about the page you came from is first
-  // and open. A wide screen has room for all of them.
-  var TOPIC_FOR = { home: 'app', roster: 'app', more: 'app', lineup: 'subs', coach: 'subs', match: 'rally', live: 'live', games: 'games', split: 'games', share: 'share', style: 'style' };
-  function renderHelp(from){
-    document.querySelectorAll('#panel-rules .topic').forEach(function(t){
-      var now = t.getAttribute('data-topic')===TOPIC_FOR[from];
-      t.open = now || wideScreen.matches;
-      t.classList.toggle('now', now);
-    });
+  // The words are in VBHelp. A wide screen shows the list of topics with one of them beside
+  // it. A phone shows every topic as one line, starting with the one about the page you came
+  // from. Each answer is a line that opens when it's tapped, and one button opens or closes
+  // everything on the page. That choice is remembered.
+  var helpContent = document.getElementById('helpContent'), helpTopic = 'start', helpFirst = 'start', helpWords = '';
+  var TOPIC_FOR = { home: 'start', more: 'start', roster: 'teams', lineup: 'lineup', coach: 'lineup', match: 'match', live: 'live', games: 'games', split: 'games', share: 'share', style: 'style' };
+
+  /* ---------- drawings ---------- */
+  // A small court: 4 3 2 at the net, 5 6 1 behind. `on` and `off` are the spots where a sub
+  // comes on and a player goes off.
+  var SPOT_XY = { 4: [36, 26], 3: [60, 26], 2: [84, 26], 5: [36, 64], 6: [60, 64], 1: [84, 64] };
+  var SUB_ART = { sides: { on: [1, 4], off: [2, 5] }, left: { on: [4], off: [5] }, right: { on: [1], off: [2] }, serve: { on: [6], off: [1] } };
+  function arrow(kind, x0, y0, x1, y1){
+    var a = Math.atan2(y1 - y0, x1 - x0), w = 5;
+    function p(d){ return (x1 - w*Math.cos(a + d)).toFixed(1)+' '+(y1 - w*Math.sin(a + d)).toFixed(1); }
+    return '<path class="art-'+kind+'" d="M'+x0+' '+y0+'L'+x1+' '+y1+'M'+p(0.6)+'L'+x1+' '+y1+'L'+p(-0.6)+'"/>';
   }
+  function subsArt(mode){
+    var a = SUB_ART[mode], out = '<rect class="art-floor" x="20" y="8" width="80" height="78" rx="3"/><path class="art-line" d="M20 45H100"/><path class="art-net" d="M20 8H100"/>';
+    Object.keys(SPOT_XY).forEach(function(n){
+      var at = SPOT_XY[n], on = a.on.indexOf(+n) >= 0, off = a.off.indexOf(+n) >= 0, left = at[0] < 60;
+      if(on) out += mode==='serve' ? arrow('in', at[0], 97, at[0], at[1] + 11) : arrow('in', left ? 2 : 118, at[1], at[0] + (left ? -11 : 11), at[1]);
+      if(off) out += arrow('out', at[0] + (left ? -11 : 11), at[1], left ? 2 : 118, at[1]);
+      out += '<circle class="'+(on ? 'on' : off ? 'off' : '')+'" cx="'+at[0]+'" cy="'+at[1]+'" r="8.5"/><text x="'+at[0]+'" y="'+(at[1] + 3.6)+'"'+(on ? ' class="on"' : '')+'>'+n+'</text>';
+    });
+    return '<svg class="help-svg" viewBox="0 0 120 98">'+out+'</svg>';
+  }
+  var HELP_ART = {
+    // the six positions and the way round everyone moves
+    spots: function(){
+      var at = { 4: [52, 50], 3: [130, 50], 2: [208, 50], 5: [52, 138], 6: [130, 138], 1: [208, 138] }, out = '<rect class="art-floor" x="8" y="10" width="244" height="174" rx="5"/><path class="art-line" d="M8 92H252"/><path class="art-net" d="M8 10H252"/>';
+      [[4, 3], [3, 2], [6, 5], [1, 6]].forEach(function(m){ var a = at[m[0]], b = at[m[1]], s = b[0] > a[0] ? 1 : -1; out += arrow('in', a[0] + 25*s, a[1], b[0] - 25*s, b[1]); });
+      out += arrow('in', 208, 74, 208, 114) + arrow('in', 52, 114, 52, 74);
+      Object.keys(at).forEach(function(n){
+        var p = at[n], serves = n==='1';
+        out += '<circle class="'+(serves ? 'on' : '')+'" cx="'+p[0]+'" cy="'+p[1]+'" r="17"/><text class="big'+(serves ? ' on' : '')+'" x="'+p[0]+'" y="'+(p[1] + 6.5)+'">'+n+'</text><text class="name" x="'+p[0]+'" y="'+(p[1] + (p[1] < 92 ? -23 : 32))+'">'+ROLE_LABELS['P'+n]+'</text>';
+      });
+      return '<svg class="help-svg wide-art" viewBox="0 0 260 194" role="img" aria-label="A court seen from above with the net at the top. In front from left to right are positions 4, 3 and 2, and behind them 5, 6 and 1. Arrows go round clockwise.">'+out+'</svg>'+
+        '<figcaption><b>Clockwise, one spot at a time.</b> The six positions, with the names the app gives them. Position 1 serves.</figcaption>';
+    },
+    // what a rally is made of
+    rally: function(){
+      return '<ol class="help-flow">'+['Serve', 'Pass', 'Set', 'Attack', 'Block or dig'].map(function(w){ return '<li>'+w+'</li>'; }).join('')+'</ol><figcaption>A dig starts it again from the set, until someone wins the point.</figcaption>';
+    }
+  };
+
+  /* ---------- one topic ---------- */
+  function factHtml(f, open){
+    var line = (f[3] ? '<i class="fact-art" aria-hidden="true">'+subsArt(f[3])+'</i>' : '')+'<strong>'+f[0]+'</strong><span>'+f[1]+'</span>', kind = 'fact'+(f[3] ? ' with-art' : '');
+    return f[2] ? '<details class="'+kind+'"'+(open ? ' open' : '')+'><summary>'+line+'</summary><p>'+f[2]+'</p></details>' : '<div class="'+kind+'">'+line+'</div>';
+  }
+  function factsHtml(facts, open){
+    function some(list, kind){ return list.length ? '<div class="'+kind+'">'+list.map(function(f){ return factHtml(f, typeof open==='function' ? open(f) : open); }).join('')+'</div>' : ''; }
+    return some(facts.filter(function(f){ return f[3]; }), 'fact-pics')+(facts.some(function(f){ return f[3]; }) ? '<p class="art-key" aria-hidden="true"><i></i><span>comes on</span><i class="off"></i><span>goes off</span></p>' : '')+some(facts.filter(function(f){ return !f[3]; }), 'facts');
+  }
+  function topicBody(t){
+    return (t.art ? '<figure class="help-art">'+HELP_ART[t.art]()+'</figure>' : '')+
+      (t.steps ? '<ol class="help-steps">'+t.steps.map(function(s){
+        return '<li><strong>'+s[0]+'</strong><span>'+s[1]+'</span>'+(s[2] ? '<div>'+Object.keys(s[2]).map(function(to){ return '<button type="button" class="text-btn" data-to="'+to+'">'+s[2][to]+' ›</button>'; }).join('')+'</div>' : '')+'</li>';
+      }).join('')+'</ol>' : '')+
+      (t.keys ? '<dl class="help-keys">'+t.keys.map(function(k){
+        return '<div><dt>'+k[0]+'</dt>'+k[1].map(function(row){ return '<dd><span>'+row[0].map(function(key){ return key==='–' ? '–' : '<kbd>'+key+'</kbd>'; }).join(' ')+'</span>'+row[1]+'</dd>'; }).join('')+'</div>';
+      }).join('')+'</dl>' : '')+
+      (t.facts ? factsHtml(t.facts, state.helpFull) : '');
+  }
+  function topicsHere(){                                     // the keyboard is only for a wide screen
+    return VBHelp.groups.map(function(g){ return { title: g.title, topics: g.topics.filter(function(t){ return !t.wide || wideScreen.matches; }) }; });
+  }
+  function allTopics(){ return [].concat.apply([], topicsHere().map(function(g){ return g.topics; })); }
+  function allButton(){ return '<button type="button" class="help-all" id="helpAll"></button>'; }
+  function topicName(t){ return '<i aria-hidden="true">'+t.icon+'</i>'+t.title; }
+
+  /* ---------- the page ---------- */
+  function renderHelp(from){
+    helpTopic = helpFirst = TOPIC_FOR[from] || 'start';
+    helpWords = '';
+    drawHelp();
+  }
+  function drawHelp(){
+    helpContent.innerHTML = '<div class="help-side"><div class="help-tools"><input type="search" id="helpFind" placeholder="Search help" aria-label="Search help" autocomplete="off" spellcheck="false">'+(wideScreen.matches ? '' : allButton())+'</div>'+
+      (wideScreen.matches ? '<nav aria-label="Help topics">'+topicsHere().map(function(g){
+        return '<p class="help-group">'+g.title+'</p>'+g.topics.map(function(t){ return '<button type="button" class="help-link" data-topic="'+t.id+'">'+topicName(t)+'</button>'; }).join('');
+      }).join('')+'</nav>' : '')+'</div><div class="help-main" id="helpMain" tabindex="-1"></div>';
+    document.getElementById('helpFind').value = helpWords;
+    drawTopic();
+  }
+  function drawTopic(){
+    var main = document.getElementById('helpMain'), list = allTopics(), i, t;
+    if(helpWords.trim()) main.innerHTML = helpHits();
+    else if(wideScreen.matches){
+      i = Math.max(0, list.map(function(t){ return t.id; }).indexOf(helpTopic));
+      t = list[i];
+      main.innerHTML = '<article class="card help-page" data-open="'+t.id+'"><div class="help-head"><h2>'+topicName(t)+'</h2>'+allButton()+'</div><p class="help-lead">'+t.lead+'</p>'+topicBody(t)+
+        (list[i+1] ? '<button type="button" class="text-btn help-next" data-topic="'+list[i+1].id+'">Next: '+list[i+1].title+' ›</button>' : '')+'</article>';
+    } else main.innerHTML = topicsHere().map(function(g, k){
+      var first = k ? [] : list.filter(function(t){ return t.id===helpFirst; }), rest = g.topics.filter(function(t){ return t.id!==helpFirst; });
+      return first.map(oneLine).join('')+'<p class="help-group">'+g.title+'</p>'+rest.map(oneLine).join('');
+    }).join('');
+    showHelpState();
+    var here = helpContent.querySelector('.help-link[aria-current]'), nav = here && here.parentNode, y;
+    if(nav){                                                 // in a short window the list scrolls, so keep the open topic in sight
+      y = here.offsetTop - nav.offsetTop;
+      nav.scrollTop = Math.max(y + here.offsetHeight - nav.clientHeight, Math.min(y, nav.scrollTop));
+    }
+  }
+  function oneLine(t){
+    var now = t.id===helpFirst;
+    return '<details class="card topic'+(now ? ' now' : '')+'" data-open="'+t.id+'"'+(now || state.helpFull ? ' open' : '')+'><summary><h2>'+topicName(t)+'</h2></summary><p class="help-lead">'+t.lead+'</p>'+topicBody(t)+'</details>';
+  }
+  function showHelpState(){
+    showAllButton();
+    helpContent.querySelectorAll('.help-link').forEach(function(b){ if(!helpWords.trim() && b.getAttribute('data-topic')===helpTopic) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+
+  /* ---------- everything open, or everything closed ---------- */
+  // What the button counts: the topics on a phone, otherwise the answers on show.
+  function opened(){ return [].slice.call(helpContent.querySelectorAll(wideScreen.matches || helpWords.trim() ? 'details.fact' : '.topic')); }
+  function mostlyOpen(list){ return list.filter(function(d){ return d.open; }).length*2 > list.length; }
+  function showAllButton(){
+    var b = document.getElementById('helpAll'), list = opened(), close = mostlyOpen(list), label = close ? 'Collapse all' : 'Expand all';
+    if(!b) return;
+    if(b.textContent!==label) b.textContent = label;
+    b.classList.toggle('open', close);
+    b.style.visibility = list.length ? '' : 'hidden';       // nothing here opens
+  }
+  function openAll(open){
+    // On a phone the button stays on screen while you scroll, so keep the topic you're reading in place.
+    var edge = helpContent.querySelector('.help-side').getBoundingClientRect().bottom + 8, here = null, y = 0;
+    if(window.scrollY > 0) here = [].filter.call(helpContent.querySelectorAll('.topic'), function(t){ return t.getBoundingClientRect().bottom > edge; })[0];
+    if(here) y = Math.max(edge, here.getBoundingClientRect().top);
+    helpContent.querySelectorAll('.help-main details').forEach(function(d){ d.open = open; });
+    if(here) window.scrollBy(0, here.getBoundingClientRect().top - y);
+    state.helpFull = open;
+    saveState();
+    showAllButton();
+  }
+
+  /* ---------- looking something up ---------- */
+  function plainText(html){ return html.replace(/<[^>]+>/g, '').replace(/[’‘]/g, '\''); }
+  function helpHits(){
+    var words = helpWords.replace(/[’‘]/g, '\'').toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    function has(text){ text = plainText(text).toLowerCase(); return words.every(function(w){ return text.indexOf(w) >= 0; }); }
+    function mark(html){                                    // only between tags, and never inside a word like "&amp;"
+      var re = new RegExp('('+words.map(function(w){ return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, '[\'’‘]'); }).join('|')+')', 'gi');
+      return html.replace(/(<[^>]+>|&\w+;)|([^<&]+)/g, function(all, tag, text){ return tag || text.replace(re, '<mark>$1</mark>'); });
+    }
+    var html = allTopics().map(function(t){
+      var whole = has(t.title), rows = t.facts || (t.steps || []).map(function(s){ return [s[0], s[1]]; });
+      if(t.keys) rows = [].concat.apply([], t.keys.map(function(k){ return k[1].map(function(r){ return [k[0], r[0].map(function(key){ return key==='–' ? '–' : '<kbd>'+key+'</kbd>'; }).join(' ')+' '+r[1]]; }); }));
+      rows = rows.filter(function(f){ return whole || has(f.slice(0, 3).join(' ')); });
+      n += rows.length;
+      return rows.length ? '<section class="help-hit"><h2><button type="button" class="help-from" data-topic="'+t.id+'">'+topicName(t)+'</button></h2>'+
+        factsHtml(rows.map(function(f){ return [mark(f[0]), mark(f[1]), f[2] && mark(f[2])]; }), function(f){ return state.helpFull || (!whole && /<mark>/.test(f[2] || '') && !/<mark>/.test(f[0]+f[1])); })+'</section>' : '';
+    }).join('');
+    return '<div class="card help-page"><div class="help-head"><p class="help-lead" role="status">'+(n ? count(n, 'answer')+' for “'+escapeHtml(helpWords.trim())+'”' : 'Nothing about “'+escapeHtml(helpWords.trim())+'”. Try one word, like “libero”.')+'</p>'+(wideScreen.matches ? allButton() : '')+'</div>'+html+'</div>';
+  }
+
+  helpContent.addEventListener('input', function(e){ if(e.target.id==='helpFind'){ helpWords = e.target.value; drawTopic(); } });
+  helpContent.addEventListener('keydown', function(e){
+    if(e.target.id==='helpFind' && e.key==='Escape' && helpWords){ e.preventDefault(); helpWords = e.target.value = ''; drawTopic(); }
+  });
+  helpContent.addEventListener('click', function(e){
+    var b = e.target.closest('[data-topic], #helpAll'), to, open;
+    if(!b) return;
+    if(b.id==='helpAll'){ openAll(!mostlyOpen(opened())); return; }
+    to = b.getAttribute('data-topic');
+    helpTopic = to;
+    helpWords = document.getElementById('helpFind').value = '';
+    drawTopic();
+    window.scrollTo(0, 0);
+    open = helpContent.querySelector('[data-open="'+to+'"]');
+    if(!wideScreen.matches && open){ open.open = true; open.querySelector('summary').focus({ preventScroll: true }); open.scrollIntoView({ block: 'start' }); }
+    else if(!b.classList.contains('help-link')) document.getElementById('helpMain').focus({ preventScroll: true });     // the button pressed is gone
+  });
+  helpContent.addEventListener('toggle', showAllButton, true);
+  if(wideScreen.addEventListener) wideScreen.addEventListener('change', function(){ if(activeTab==='rules') drawHelp(); });
 
   /* ============================= HOME SCREEN ============================= */
   // Installing is optional and needs nothing but this file: the icon and the app's

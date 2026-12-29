@@ -1,82 +1,360 @@
 # VolleySimPro
 
-A volleyball lineup manager, live scorer and match simulator that runs in your browser.
+A volleyball lineup manager, live scorer and match simulator. The whole app is one HTML file that runs in the browser, with no account, no server and no build step.
 
 **Open the app: [court-side.parkercloud.ca](https://court-side.parkercloud.ca/)**
 
-Check off who's here, set a lineup for 4 to 10 players, see every rotation and sub before you play, then score the match live or simulate it. Add a second team if you like, and play the two against each other. There's no account and nothing you have to install.
+- Set a lineup for 4 to 10 players and see every rotation and sub before you play.
+- Score a real match from the bench, one tap a point.
+- Simulate matches in 2D or 3D against the computer or your own second team.
+- Find the lineup that wins most often, and share time on court evenly.
+- Keep a games calendar and split the costs.
+- Share any of it as a link that carries all the data inside it.
 
-## Features
+The app's own Help page (the **?** button) explains how to use it. The rest of this file is about how it works.
 
-- **Roster:** up to 10 players, each with serve, attack and receive ratings.
-- **Looks:** everyone on the 3D court starts with the same gender-neutral look. Change one player at a time, or go back to the same look for all.
-- **Second team:** optional, with its own colour, players, lineup and past results. Tabs at the top switch between the teams, and the whole app wears the colour of the one you're editing.
-- **Randomize:** make up a whole team in one tap, or roll one thing at a time: team name, colour, player names, skills, looks, lineup, or how subs rotate. Names you typed are kept unless you roll them.
-- **Who's here:** check people off for the day and add fill-ins, who take the missing player's spot.
-- **Lineup:** drag players between court spots and benches, by mouse or touch, or pick from lists.
-- **Four ways to sub:** subs come on from both sides, all from the left, all from the right (for courts with no room on one side), or the server goes off after serving.
-- **Short teams:** with 5 players the back middle stays open. With 4 it's two in front and two behind.
-- **Coach sheet:** every rotation on one page, ready to print.
-- **Live match:** under **More**. Tap who won each point in a real game. It keeps the score, rotates your team, says who comes on for whom, and saves the result. Undo goes back as far as you like.
-- **Saved lineups:** keep several under a name and bring one back with a tap.
-- **Best lineup:** plays thousands of sets in different orders and shows the one that wins most often.
-- **Playing time:** how much of a set each player can expect, and an option to even it up between sets.
-- **Simulation:** a single set, best of 3 or best of 5, in 2D or 3D. Play your two teams against each other, each with its own lineup, skills and way of subbing, or take on 4 to 10 computer opponents. It has play-by-play, team and player stats, and a player of the match.
-- **3D court:** five cameras, full screen, a view through any player's eyes, and replays you can slow down and drag through.
-- **Clean view:** just the court, the players and the score, in 2D and 3D.
-- **Customize:** under **More**. Pick the court, the ball and what's around the 3D court (an arena, a gym, the outdoors or nothing), or use your own colours.
-- **Games calendar:** under **More**. Add one game, or a whole season on the same evening every week, with each week's time and opponent easy to change. Export to an `.ics` file for Apple, Google or Outlook calendars, open a single game in Google Calendar, or import a league's `.ics` file.
-- **Split costs:** also under **More**. Enter what was paid for registration or anything else, and by whom. It works out who owes whom, to the cent, and you tick people off as they pay.
-- **Share:** a link or QR code for a lineup, a team, a match-up, games, costs, results, a court look, or everything at once. All of it is written into the link itself. Lineups, games, costs and results also share as a picture or as text.
-- **Open a link:** you see what's in it before anything is saved. Tap **Save** to keep it, or **✕** to go back to your own teams. A newer link updates the team or games you already have.
-- **Export and import:** save one team or everything to a file and open it on another phone or computer.
+## Contents
 
-The rules behind the rotations and the simulation are on the app's help page (the **?** button).
+- [Run it](#run-it)
+- [How the code is organized](#how-the-code-is-organized)
+- [The app block](#the-app-block)
+- [What is saved](#what-is-saved)
+- [Rotations and subs](#rotations-and-subs)
+- [How a rally is decided](#how-a-rally-is-decided)
+- [From a rally to movement](#from-a-rally-to-movement)
+- [The match clock](#the-match-clock)
+- [The 3D court](#the-3d-court)
+- [The 2D courts](#the-2d-courts)
+- [Live scoring](#live-scoring)
+- [The lineup finder](#the-lineup-finder)
+- [Links that carry their own data](#links-that-carry-their-own-data)
+- [Calendar and costs](#calendar-and-costs)
+- [Working offline](#working-offline)
+- [Use the engine without the page](#use-the-engine-without-the-page)
+- [Where to change things](#where-to-change-things)
+- [Publishing](#publishing)
 
-## Run it yourself
+## Run it
 
-Download `index.html` and open it in a browser. There's no build step and no server. The fonts and the 3D court load from the internet. Everything else works offline.
+Download `index.html` and open it in a browser. That's all.
 
-`index.html` is all a website needs, too. Visitors can add it to their Home Screen from the app's Home page (on an iPhone, through the browser's Share button).
+The fonts and [Three.js](https://threejs.org) (for the 3D court) load from the internet. Without a connection the app uses the device's own fonts and the 2D court.
 
-`sw.js` is optional. With it next to `index.html` on an `https` site, the app also opens with no internet, 3D court included, after one visit online. It doesn't need changing when `index.html` does.
+`sw.js` is optional. See [Working offline](#working-offline).
 
-## Your data
+## How the code is organized
 
-Teams, games and costs are saved in your browser, on that device only. Clearing the browser's data deletes them, so keep a copy: under **More**, tap **Share**, then **Everything**, and save the file or send yourself the link.
+`index.html` holds the styles, the page's skeleton and eight script blocks. Each block only uses the ones above it. All but the last run without a page, so they can be tried and tested in Node.
 
-Nothing is uploaded. A link holds what you shared as it was at that moment, and anyone who has the link can see it. Lineup and team links leave skill ratings out unless you add them.
-
-## Shortcuts on a computer
-
-| Page | Key | Does |
+| Script block | Makes | Job |
 | --- | --- | --- |
-| Lineup | <kbd>←</kbd> <kbd>→</kbd> | Steps through the rotations |
-| Live | <kbd>←</kbd> <kbd>→</kbd> | Your point, their point |
-| Live | <kbd>U</kbd> | Undoes |
-| Simulation | <kbd>Space</kbd> | Starts, pauses and resumes the match |
-| Simulation | <kbd>C</kbd> | Turns the clean view on and off |
-| 3D court | <kbd>1</kbd> to <kbd>5</kbd> | Picks a camera |
-| 3D court | <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>+</kbd> <kbd>−</kbd> | Turns and zooms |
-| 3D court | <kbd>R</kbd> | Replays the last point |
-| 3D court | <kbd>F</kbd> | Fills the screen |
+| `vb-engine` | `VBEngine` | The rules: rotations, subs, how a rally is decided, scoring, match formats, team stats |
+| `vb-tools` | `VBTools` | Player stats, playing time, the lineup finder, live scoring, link codes, QR codes, calendar files, splitting costs, random teams |
+| `vb-geom` | `VBGeom` | The court's measurements in metres, and how the floor maps to the 2D court |
+| `vb-body` | `VBBody` | A player's skeleton and movements: poses, and the maths that turns a pose into joints |
+| `vb-figure` | `VBFigure` | The 3D shape of a player, as plain arrays of points and triangles |
+| `vb-play` | `VBPlay` | Turns a decided rally into movement: ball flights, runs, jumps and footsteps |
+| `vb-help` | `VBHelp` | The words on the Help page |
+| `vb-app` | the app | Pages, saving, drag and drop, sharing, and drawing both courts |
 
-## Code
+A few things hold everywhere:
 
-The whole app is `index.html`. Its script has these parts:
+- **Plain JavaScript.** No framework, no modules, no build. Three.js is the only library, and it's only fetched when someone opens the 3D court.
+- **Deciding and drawing are separate.** `VBEngine` says what happens, `VBPlay` says where and when, and the app draws it. Nothing in the drawing can change a result.
+- **Chance is passed in.** The engine, the lineup finder and the random teams take their random numbers from outside, so the same numbers always give the same match.
+- **Anything read is checked.** Saves, files and links all go through the same clean-up before they're used, and text is escaped before it goes on the page.
 
-- `VBEngine`: rotations, subs, scoring and rally outcomes.
-- `VBTools`: player stats, time on court, the best-lineup search, live scoring, the codes inside links, QR codes, the calendar and `.ics` files, splitting costs, and random teams.
-- `VBPlay`: turns a rally into movement, with every ball flight, run, jump and footstep worked out before it's shown.
-- `VBBody` and `VBFigure`: the players' poses and 3D shape.
-- `VBGeom`: the court's measurements, shared by the 2D and 3D views.
-- The app: the pages, drag and drop, saving, and drawing both courts.
+This is one point of a simulated match, from start to finish:
 
-Everything except the last part runs without a page, so it can be tested on its own.
+```mermaid
+flowchart TD
+  A["VBEngine.simulateRally<br/>what happens"] -- "events, winner" --> B["VBPlay.plan<br/>where, when and how"]
+  B -- "one timeline, in seconds" --> C["match clock"]
+  C --> D["2D court"]
+  C --> E["3D court"]
+  C --> F["play-by-play"]
+  C -- "when the ball is down" --> G["VBEngine.applyPoint<br/>score, rotate, sub"]
+  G -- "next rally" --> A
+```
 
-Links people already have need to keep opening, so don't change what's under `LINK CODES` in `VBTools`. Add new things at the end of its lists, or give a new format its own version number.
+## The app block
 
-[Three.js](https://threejs.org) r128 draws the 3D court. It loads from a CDN the first time someone opens that view.
+The longest block is split into parts, each under a banner such as `/* ===== LIVE MATCH ===== */`. Searching for `/* ====` walks through them in order.
+
+**State.** Everything about the open team and the device's settings is in one object, `state`. `defaultState` lists every field with a comment. After a change, the code calls `saveState()` and redraws the part of the page that shows it.
+
+**Pages.** Each page is a `<section class="tab-panel">` with a function that fills it. `setActiveTab(name)` shows a page, runs that function, sets the address and title, and moves the keyboard focus.
+
+| Page | Address | Drawn by |
+| --- | --- | --- |
+| Home | none | `renderHome` |
+| Roster | `#roster` | `renderRoster`, `renderSkills` |
+| Lineup | `#lineup` | `renderAttendance`, `renderLineup` |
+| Coach sheet | `#sheet` | `renderCoachSheet` |
+| Simulation | `#simulation` | `renderMatchTab` |
+| More | `#more` | `renderMore` |
+| Live match | `#live` | `renderLive` |
+| Games | `#games` | `renderGames` |
+| Split costs | `#costs` | `renderSplit` |
+| Share | `#share` | `renderShare` |
+| Customize | `#customize` | `renderStyle` |
+| Help | `#help` | `renderHelp` |
+
+**Clicks.** Most buttons carry `data-` attributes, and one listener on the part of the page around them reads those. That way redrawing a list never leaves dead buttons behind.
+
+**Drag and drop.** Pointer events cover mouse, touch and pen. On a phone, sliding sideways picks a player up at once, and going up or down needs a short hold, so the page still scrolls. The names on the court are painted by CSS from a `data-t` attribute, so there's no text for a phone to select while you drag. Screen readers get each player's name and position from a label.
+
+**Phone and computer.** One stylesheet serves both. Up to 899 pixels wide it's a single column with the bar at the bottom; from 900 pixels the bar moves to the top and pages use several columns.
+
+## What is saved
+
+Everything is in the browser's `localStorage`, on that device only.
+
+| Key | Holds |
+| --- | --- |
+| `vb_lineup_state_v1` | `state`: the open team, plus settings such as the theme and the court's look |
+| `vb_teams_v1` | The other teams, up to 20 in all |
+| `vb_games_v1` | Every team's games, up to 1,000 |
+| `vb_calendar_v1` | Games from an older version. Read once and brought over |
+
+A team looks like this, with a few fields left out:
+
+```js
+{
+  teamName: 'FireWalls',
+  teamColour: 'green',
+  roster: [{ id: 'k3x9', name: 'John Smith', skills: { serve: 55, attack: 70, receive: 60 } }],
+  attendingIds: ['k3x9'],              // who is here today
+  assignments: { k3x9: 'P3' },         // a spot on court, or SUBR, SUBL or SUBS for a bench
+  subOrder: [],                        // the bench, first one on first
+  subMode: 'sides',                    // or 'left', 'right' or 'serve'
+  lineups: [], results: [],            // saved lineups and finished matches
+  live: null, split: null              // the match being scored, and shared costs
+}
+```
+
+- `TEAM_FIELDS` lists the parts of `state` that belong to a team. Opening another team swaps exactly those fields and leaves the settings alone.
+- `normalizeState` runs on everything that's read. It fills in what's missing, drops what makes no sense and repairs the rest, so an old or damaged save can't break the page. A save that can't be read at all is kept under `vb_lineup_state_v1_unread` instead of being overwritten.
+- With the app open in two tabs, each one picks up what the other saves.
+- Opening a shared link works on a copy. Nothing is written until someone taps **Save**.
+
+## Rotations and subs
+
+A team on court is two things:
+
+```js
+{
+  pos: ['a', 'b', 'c', 'd', 'e', 'f'],              // player ids at P1 to P6. P1 serves.
+  queues: { right: ['g'], left: ['h'], serve: [] }  // who is waiting, next one first
+}
+```
+
+`stepRotationDetailed(pos, queues)` makes one rotation. Everyone moves one spot clockwise. Then the first player in each queue goes in, and the player they replace joins the end of the same queue:
+
+| Queue | Comes on at | Replaces |
+| --- | --- | --- |
+| `right` | P1, to serve | The player leaving front right |
+| `left` | P4, front left | The player leaving back left |
+| `serve` | P6, back middle | The player who just served |
+
+The four choices in the app only decide which queues get filled: **Left / right side** uses `right` and `left`, **Double left** and **Double right** use one of them, and **Off after serving** uses `serve`.
+
+`buildRotationStates` repeats that step until the lineup is back where it began. With 6 to 10 players, a full cycle has as many rotations as there are players, and each of them serves once and plays six.
+
+Short teams leave spots open: P6 with five players, P3 and P6 with four. An open spot is `null`, and the rotation steps over it.
+
+## How a rally is decided
+
+`simulateRally(match, ctx)` plays one point and returns a list of events and the winner. Each touch is decided by random draws, against chances that depend on the skills of the players involved.
+
+```mermaid
+flowchart TD
+  serve["Serve<br/>an ace or a miss ends it"] --> pass["Pass<br/>a shank ends it"]
+  pass --> set["Set<br/>a whistle or four hits end it"]
+  set --> attack["Attack<br/>a kill or an error ends it"]
+  attack --> block["Block<br/>a stuff, a ball out or<br/>a net touch ends it"]
+  attack --> dig["Dig<br/>a shank ends it"]
+  block -- "kept alive" --> set
+  dig -- "sides swap" --> set
+  set -- "free ball, sides swap" --> pass
+  pass -- "straight back over" --> free["Easy swing for<br/>the other side,<br/>which ends it"]
+  dig -- "straight back over" --> free
+  set -- "scrambled over" --> free
+```
+
+A skill of 0 to 100 becomes `d = (skill - 50) / 50`, so an average player is 0, the best is 1 and the worst is -1. Each chance is a base number moved by `d`, then kept within limits:
+
+| Touch | Outcome | Skill 0 | Skill 50 | Skill 100 |
+| --- | --- | --- | --- | --- |
+| Serve, against an average passer | Ace | 1% | 7% | 23% |
+| | Miss | 75% | 6% | 1% |
+| Pass, on an average serve | Perfect | 7% | 22% | 37% |
+| | Shank | 13% | 7% | 1% |
+| Hard attack, off a good set | Kill | 12% | 40% | 68% |
+| | Error | 24% | 15% | 6% |
+| | Blocked | 20% | 15% | 10% |
+
+Other things push those numbers around:
+
+- **The pass** makes a good set more likely and adds to the hitter's chance of a kill.
+- **The set** moves an average hitter's kills from 27% (poor) to 40% (good) to 49% (perfect).
+- **The kind of attack.** Tips and roll shots are safer but easier to dig. A setter's dump is hard to block.
+- **The block.** One or two players go up. Two stop more attacks, and a poor set gives them time to get there.
+- **Fewer defenders** leave more floor open, so serves and attacks land more often against teams of four and five.
+
+With average players on both sides, a rally has between four and five touches and the serving team wins about half of them.
+
+An event says what happened and gives the drawing code what it needs, for example:
+
+```js
+{ text: '💥 John Smith attacks!', actor: { team: 'us', idx: 3 }, act: 'attack',
+  attackType: 'hard', setQuality: 'good', power: 0.67, blockers: [1, 2],
+  ball: [{ at: 'hand', team: 'us', idx: 3, h: 'attack' }] }
+```
+
+The comment at the top of the block lists every field. `applyPoint` then adds the point, rotates the team that won the serve back, and says whether the set is over. `tallyRally` and `VBTools.tallyPlayers` build the box score from the same events.
+
+## From a rally to movement
+
+`VBPlay.plan(...)` takes the finished rally and works out one timeline for it, in seconds, before anything is drawn.
+
+1. **Contacts.** Each touch gets a time and a place. The ball's flights between them are real arcs with gravity, plus drag, topspin or a float serve's wobble, and just enough height to clear the net and the block.
+2. **Players.** Whoever plays the ball is sent to the spot where their hands will meet it. Everyone else moves to their place for that moment: receiving, attacking, covering or defending.
+3. **`ready(plan)`** does the heavier half, and only when players will be seen moving. It samples every path 60 times a second, steers teammates around each other, turns people toward the ball, and plants each footstep so that feet don't slide.
+4. **`playerAt(plan, player, t)`** gives one player's whole body at any moment.
+
+`VBBody` describes a pose the way a coach would: how deep the crouch is, how the torso leans and turns, and where the hands go. `solve` turns that into 17 bones, using two-bone inverse kinematics for the arms and legs. A movement such as a spike or a dig is a few key poses around the moment of contact, joined by a smooth curve.
+
+The result is that a rally is a function of time. Pausing, 0.5× or 5× speed, switching between 2D and 3D, and dragging through a replay all just ask for a different `t`.
+
+`carry(plan)` tells the next rally where everyone ended up, so nobody jumps between points.
+
+## The match clock
+
+`clock` counts match seconds, at 0.5, 1, 2.5 or 5 per real second, and stands still while the match is paused. Both courts and the play-by-play read it, so they always agree.
+
+Lines of commentary don't wait for a frame to be drawn. `schedule()` sets one timer for the next thing that's due, and `tick()` does everything that's due by now: a line in the log, the point, or the start of the next rally. If the page was held up, by a phone going to sleep for example, the match waits with it instead of skipping ahead.
+
+## The 3D court
+
+`View3D` loads Three.js r128 the first time it's opened, from one CDN and then another. If that fails, if there's no WebGL, or if several frames in a row go wrong, it says so and the 2D court takes over.
+
+- **Players.** `VBFigure.build(hair, fine, kind)` makes one smooth body out of rings joined into tubes, about 8,600 triangles on a computer and 6,200 on a phone. Players with the same build and hair share it. Each gets their own texture, painted on a canvas: skin, hair, shirt, name and number.
+- **Moving them.** For each frame, `playerAt` writes 17 bones straight into the skeleton's matrices. Three.js does the skinning and the lighting.
+- **Cameras.** `shot()` holds the five cameras. Each says which way it looks from, how far off, and how much of the court to fit in. `moveCamera` eases toward it.
+- **Places.** The `PLACES` table has the light, sky and surroundings for the arena, the gym, outdoors, the beach and the plain view.
+- **Speed.** If frames keep coming slowly, `easeOff()` gives something up: first the floor reflections, then sharpness, then real shadows and half the crowd.
+- **Replay.** The last rally's plan is kept, so a replay is the same drawing code with its own clock.
+- **Sound.** Made on the spot from noise and tones with the Web Audio API. There are no audio files.
+
+## The 2D courts
+
+There are two, and both read the same plan as the 3D court:
+
+- **Boxes** (`View2D`): a grid of HTML tiles, one for each position, with the ball flying over them on a small canvas.
+- **From above** (`FlatCourt`): the whole court on one canvas with players where they really are. The clean view, the *2D court from above* setting and the Customize page use it.
+
+## Live scoring
+
+Each set of a real match is kept as its starting lineup and a list of taps:
+
+```js
+[{ k: 'p', w: 'us', by: 'k3x9', ace: true },    // a point, who scored it, an ace
+ { k: 't', w: 'them' },                         // a timeout
+ { k: 's', a: 'k3x9', b: 'm7q2' }]              // two players swapped
+```
+
+`playLive` works out the score, the rotation and who serves by going through that list from the start, and `sumUpLive` adds up the whole match. So **Undo** only has to drop the last entry. The list is saved after every tap, so a locked phone or a closed page loses nothing.
+
+## The lineup finder
+
+`lineupFinder` looks for the starting order that wins most often. Trying every order isn't possible (10 players have more than 3.6 million), so it works in three steps:
+
+1. **Learn.** Play 90,000 single points with random lineups, and note how often the team wins with each player in each spot.
+2. **Pick.** Add that up over every rotation of a set. That gives one number for each player in each starting place, and the best assignment can be worked out exactly. Up to nine near-best orders go along too, because the sums leave out how players work together.
+3. **Play.** Run whole sets with those and your current lineup, drop the weakest twice, then play 4,000 new sets with each one left. The win rates on screen come only from those last sets, so a lucky pick can't look better than it is.
+
+It runs in slices of 28 milliseconds, so the page stays usable while it works.
+
+## Links that carry their own data
+
+A shared link looks like `.../#s=1Ab3...`. Everything is in the part after `#s=`, which browsers don't send to the server.
+
+`VBTools.writeCode(package)` makes that text and `readCode(text)` turns it back:
+
+- **Small.** Every yes or no is stored by how likely it was (arithmetic coding), and names are guessed letter by letter with the help of a built-in list of common ones. A lineup of eight takes about 55 characters.
+- **One walk, both ways.** The same function writes and reads each field, so the two can't drift apart.
+- **Safe.** Two check bytes catch a link that was cut short or changed. What comes out goes through the same clean-up as a saved team.
+
+`VBTools.qr(text)` works out a standard QR code for the link, without a library.
+
+**Links people already have need to keep opening.** Everything under `LINK CODES` is part of the format: the word lists, the order of the fields and the numbers. New hairstyles, courts and colours go at the end of their lists. Anything else needs a new version number at the front of the code.
+
+## Calendar and costs
+
+- **Games** are stored as a plain date and time, so a 7 PM game stays at 7 PM when the clocks change. `writeIcs` converts each one to UTC for calendar apps. `readIcs` reads league files, including weekly series, cancelled dates and other time zones.
+- **Costs** are whole cents. `splitCosts` gives everyone an equal share, counts what's already been paid, and works out who owes whom.
+
+## Working offline
+
+Put `sw.js` next to `index.html` on an `https` site and the app also opens without internet after one visit.
+
+While there's a connection, the newest page is always used. The saved copy is only for when there isn't one, or when the site takes more than four seconds to answer. The fonts and Three.js come from the saved copy first, because they never change. `sw.js` itself doesn't need to change when `index.html` does.
+
+## Use the engine without the page
+
+This plays 2,000 sets in Node. Save it as `try.js` next to `index.html` and run `node try.js`:
+
+```js
+const fs = require('fs');
+const html = fs.readFileSync('index.html', 'utf8');
+const block = id => html.match(new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`))[1];
+const { VBEngine, VBTools } = new Function(
+  block('vb-engine') + block('vb-tools') + '; return { VBEngine, VBTools };')();
+
+// Two teams of six. Ours has 70 in everything, theirs 50.
+const rng = VBTools.steady(7);          // the same "random" numbers every run
+const ctx = {
+  rng,
+  name: (team, id) => id,
+  teamName: team => team === 'us' ? 'We' : 'They',
+  skill: (team, id, which) => team === 'us' ? 70 : 50        // which: 'attack' and so on
+};
+const team = name => ({
+  pos: [1, 2, 3, 4, 5, 6].map(n => name + n),                // P1 to P6
+  queues: { right: [], left: [], serve: [] },
+  score: 0
+});
+
+let won = 0;
+for (let i = 0; i < 2000; i++) {
+  const match = { us: team('A'), them: team('B'), serving: i % 2 ? 'us' : 'them', target: 25 };
+  let point;
+  do {
+    const rally = VBEngine.simulateRally(match, ctx);        // { events, winner }
+    point = VBEngine.applyPoint(match, rally.winner);        // scores it and rotates
+  } while (!point.finished);
+  if (point.winnerKey === 'us') won++;
+}
+console.log(`We win ${(won / 20).toFixed(1)}% of sets`);
+```
+
+It prints `We win 92.5% of sets`.
+
+## Where to change things
+
+| To change | Look at |
+| --- | --- |
+| The odds in a rally | The `...Chances` functions and `..._MODS` tables in `VBEngine` |
+| How subs rotate | `ZONE_IDX` and `stepRotationDetailed` in `VBEngine` |
+| Where players stand | `formation` in `VBPlay` |
+| How a movement looks | `CLIPS` in `VBBody` |
+| A 3D camera | `shot` in `View3D` |
+| A court or ball look | `COURT_LOOKS` or `BALL_LOOKS` in the app, and its name at the end of `COURTS` or `BALLS` in `VBTools` |
+| A hairstyle | `HAIR_STYLES` and `avatar` in the app, `VBFigure.build`, and its name at the end of `HAIR` in `VBTools` |
+| A team colour | The `[data-team]` styles, `KITS` in `View3D`, and `COLOURS` in `VBTools` |
+| The words on the Help page | `VBHelp` |
+| A new page | Add a `<section>`, put its name in `ROUTES` and `PAGE_NAMES`, draw it from `setActiveTab`, and give it a tile in `renderMore` |
 
 ## Publishing
 
